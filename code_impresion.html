@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+
+<html class="light" lang="es"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "on-primary": "#ffffff",
+                    "on-surface-variant": "#45464d",
+                    "inverse-on-surface": "#eff1f3",
+                    "tertiary-fixed": "#fcdeb5",
+                    "on-secondary-fixed-variant": "#3a485c",
+                    "surface-container-lowest": "#ffffff",
+                    "secondary": "#515f74",
+                    "error": "#ba1a1a",
+                    "on-primary-fixed-variant": "#3f465c",
+                    "secondary-fixed": "#d5e3fd",
+                    "surface-container": "#eceef0",
+                    "surface": "#f7f9fb",
+                    "primary": "#000000",
+                    "primary-fixed": "#dae2fd",
+                    "surface-container-highest": "#e0e3e5",
+                    "on-tertiary": "#ffffff",
+                    "on-background": "#191c1e",
+                    "on-error": "#ffffff",
+                    "surface-variant": "#e0e3e5",
+                    "inverse-surface": "#2d3133",
+                    "on-primary-container": "#7c839b",
+                    "on-tertiary-container": "#98805d",
+                    "surface-dim": "#d8dadc",
+                    "on-secondary": "#ffffff",
+                    "secondary-fixed-dim": "#b9c7e0",
+                    "on-secondary-fixed": "#0d1c2f",
+                    "background": "#f7f9fb",
+                    "inverse-primary": "#bec6e0",
+                    "surface-container-low": "#f2f4f6",
+                    "tertiary-container": "#271901",
+                    "tertiary-fixed-dim": "#dec29a",
+                    "surface-container-high": "#e6e8ea",
+                    "surface-bright": "#f7f9fb",
+                    "secondary-container": "#d5e3fd",
+                    "on-primary-fixed": "#131b2e",
+                    "primary-fixed-dim": "#bec6e0",
+                    "on-secondary-container": "#57657b",
+                    "on-error-container": "#93000a",
+                    "outline": "#76777d",
+                    "error-container": "#ffdad6",
+                    "on-tertiary-fixed": "#271901",
+                    "surface-tint": "#565e74",
+                    "on-tertiary-fixed-variant": "#574425",
+                    "outline-variant": "#c6c6cd",
+                    "tertiary": "#000000",
+                    "primary-container": "#131b2e",
+                    "on-surface": "#191c1e"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "full": "9999px"
+            },
+            "spacing": {
+                    "lg": "24px",
+                    "2xl": "48px",
+                    "base": "4px",
+                    "gutter": "24px",
+                    "sm": "8px",
+                    "xs": "4px",
+                    "margin": "32px",
+                    "3xl": "64px",
+                    "md": "16px",
+                    "xl": "32px"
+            },
+            "fontFamily": {
+                    "label-sm": ["Inter"],
+                    "body-md": ["Inter"],
+                    "body-lg": ["Inter"],
+                    "metrics-lg": ["Inter"],
+                    "headline-lg": ["Inter"],
+                    "headline-md": ["Inter"],
+                    "label-md": ["Inter"]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            vertical-align: middle;
+        }
+        .scrollbar-hide::-webkit-scrollbar { display: none; }
+        .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="bg-background text-on-background font-body-md min-h-screen flex overflow-hidden">
+<!-- SideNavBar (As per JSON Blueprint) -->
+<aside class="hidden md:flex flex-col h-screen left-0 w-64 border-r border-outline-variant bg-surface py-xl px-lg gap-md z-50">
+<div class="mb-xl">
+<h1 class="font-headline-md text-headline-md font-bold text-primary">CyberFlow</h1>
+<p class="font-label-md text-label-md text-on-surface-variant">Admin Terminal</p>
+</div>
+<nav class="flex flex-col gap-sm flex-grow">
+<a class="flex items-center gap-md px-md py-sm rounded-lg text-on-secondary-container font-medium hover:text-primary hover:bg-surface-container transition-all" href="#">
+<span class="material-symbols-outlined" data-icon="dashboard">dashboard</span>
+<span class="font-label-md text-label-md">Dashboard</span>
+</a>
+<a class="flex items-center gap-md px-md py-sm rounded-lg text-on-secondary-container font-medium hover:text-primary hover:bg-surface-container transition-all" href="#">
+<span class="material-symbols-outlined" data-icon="computer">computer</span>
+<span class="font-label-md text-label-md">Equipos</span>
+</a>
+<a class="flex items-center gap-md px-md py-sm rounded-lg text-on-secondary-container font-medium hover:text-primary hover:bg-surface-container transition-all" href="#">
+<span class="material-symbols-outlined" data-icon="payments">payments</span>
+<span class="font-label-md text-label-md">Tarifas</span>
+</a>
+<!-- Active State: Impresión -->
+<a class="flex items-center gap-md px-md py-sm rounded-lg text-primary font-bold bg-surface-container transition-all scale-[0.99]" href="#">
+<span class="material-symbols-outlined" data-icon="print" data-weight="fill" style="font-variation-settings: 'FILL' 1;">print</span>
+<span class="font-label-md text-label-md">Impresión</span>
+</a>
+<a class="flex items-center gap-md px-md py-sm rounded-lg text-on-secondary-container font-medium hover:text-primary hover:bg-surface-container transition-all" href="#">
+<span class="material-symbols-outlined" data-icon="analytics">analytics</span>
+<span class="font-label-md text-label-md">Reportes</span>
+</a>
+</nav>
+<button class="mt-auto bg-primary text-on-primary py-md px-lg rounded-lg font-label-md text-label-md font-bold transition-all active:scale-95">
+            Nueva Sesión
+        </button>
+</aside>
+<!-- Main Content Area -->
+<div class="flex-1 flex flex-col min-h-screen overflow-hidden">
+<!-- TopAppBar (As per JSON Blueprint) -->
+<header class="flex justify-between items-center w-full px-gutter py-md bg-surface-container-lowest border-b border-outline-variant sticky top-0 z-40">
+<div class="flex items-center gap-xl">
+<span class="md:hidden font-headline-md text-headline-md font-bold text-primary">CyberFlow</span>
+<div class="hidden md:flex items-center gap-sm bg-surface-container px-md py-xs rounded-lg border border-outline-variant">
+<span class="material-symbols-outlined text-on-surface-variant" data-icon="search">search</span>
+<input class="bg-transparent border-none focus:ring-0 text-label-md w-64" placeholder="Buscar trabajos..." type="text"/>
+</div>
+</div>
+<div class="flex items-center gap-md">
+<button class="p-base rounded-full hover:bg-surface-container-high transition-colors">
+<span class="material-symbols-outlined" data-icon="notifications">notifications</span>
+</button>
+<button class="p-base rounded-full hover:bg-surface-container-high transition-colors">
+<span class="material-symbols-outlined" data-icon="settings">settings</span>
+</button>
+<div class="w-8 h-8 rounded-full bg-secondary-container flex items-center justify-center text-on-secondary-container font-bold overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="A professional close-up portrait of a tech-savvy administrative manager with a clean, high-contrast look. The lighting is soft and neutral, typical of a high-end corporate office, focusing on a friendly yet professional demeanor. The overall aesthetic is minimalist and crisp, fitting the CyberFlow brand identity." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAD6uww-P03ijAXgBoPtkNeUcP-a7eMmcvX6FgXZjJiTjWYtYEgiFBk56i5feXWGt2NY3qa2Qi5AJ2IoPpJarsvlRC98u4F0XE-piXo5CCjCcEHTI9eNvJS6cNtoyOchS57bXHfhf6qm0X7LUbPCJN14btY0U4ZzbhA7XN3Qpk_DzJkcMFJKxC86pm8gi7QZhkdyvCxZ-Q0LgcZTdcc8twwZaS7f98NQB4I50ZXi_Fa3IPTjX_OG0o84QRZePnCl6oPlMPH1xhK2iA"/>
+</div>
+</div>
+</header>
+<!-- Page Canvas -->
+<main class="flex-1 overflow-y-auto p-margin md:p-xl space-y-xl">
+<!-- Page Header -->
+<div class="flex flex-col md:flex-row md:items-end justify-between gap-md">
+<div>
+<h2 class="font-headline-lg text-headline-lg text-primary">Gestión de Impresión</h2>
+<p class="text-on-surface-variant font-body-md">Monitoreo de cola de trabajos y estado de hardware en tiempo real.</p>
+</div>
+<div class="flex gap-md">
+<div class="flex items-center gap-sm bg-surface-container px-md py-sm rounded-lg border border-outline-variant">
+<span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+<span class="font-label-md text-label-md">Impresora Principal: En línea</span>
+</div>
+</div>
+</div>
+<!-- Bento Grid Layout -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter">
+<!-- Active Queue Section (Col 1-8) -->
+<section class="lg:col-span-8 space-y-md">
+<div class="flex items-center justify-between mb-sm">
+<h3 class="font-headline-md text-headline-md">Cola de Impresión</h3>
+<span class="bg-primary text-on-primary px-sm py-xs rounded text-label-sm">3 TRABAJOS</span>
+</div>
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="border-b border-outline-variant bg-surface-container-low">
+<th class="px-lg py-md font-label-md text-label-md text-on-surface-variant">Documento</th>
+<th class="px-lg py-md font-label-md text-label-md text-on-surface-variant">Origen</th>
+<th class="px-lg py-md font-label-md text-label-md text-on-surface-variant">Páginas</th>
+<th class="px-lg py-md font-label-md text-label-md text-on-surface-variant">Estado</th>
+<th class="px-lg py-md font-label-md text-label-md text-on-surface-variant">Acción</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant">
+<tr class="hover:bg-surface-container-low transition-colors">
+<td class="px-lg py-md">
+<div class="flex items-center gap-md">
+<span class="material-symbols-outlined text-primary" data-icon="description">description</span>
+<span class="font-body-md font-medium">Tesis_Final_V2.pdf</span>
+</div>
+</td>
+<td class="px-lg py-md font-label-md">PC-04 (Juan P.)</td>
+<td class="px-lg py-md font-metrics-lg text-label-md">45</td>
+<td class="px-lg py-md">
+<span class="px-sm py-xs bg-emerald-100 text-emerald-700 rounded-full font-label-sm text-[10px] uppercase">Imprimiendo</span>
+</td>
+<td class="px-lg py-md">
+<button class="p-xs hover:text-error transition-colors"><span class="material-symbols-outlined" data-icon="cancel">cancel</span></button>
+</td>
+</tr>
+<tr class="hover:bg-surface-container-low transition-colors">
+<td class="px-lg py-md">
+<div class="flex items-center gap-md">
+<span class="material-symbols-outlined text-primary" data-icon="image">image</span>
+<span class="font-body-md font-medium">Foto_Vacaciones.jpg</span>
+</div>
+</td>
+<td class="px-lg py-md font-label-md">PC-12 (Maria G.)</td>
+<td class="px-lg py-md font-metrics-lg text-label-md">1</td>
+<td class="px-lg py-md">
+<span class="px-sm py-xs bg-secondary-container text-on-secondary-container rounded-full font-label-sm text-[10px] uppercase">En espera</span>
+</td>
+<td class="px-lg py-md">
+<button class="p-xs hover:text-error transition-colors"><span class="material-symbols-outlined" data-icon="cancel">cancel</span></button>
+</td>
+</tr>
+<tr class="hover:bg-surface-container-low transition-colors">
+<td class="px-lg py-md">
+<div class="flex items-center gap-md">
+<span class="material-symbols-outlined text-primary" data-icon="article">article</span>
+<span class="font-body-md font-medium">Formulario_Inscripcion.docx</span>
+</div>
+</td>
+<td class="px-lg py-md font-label-md">PC-01 (Admin)</td>
+<td class="px-lg py-md font-metrics-lg text-label-md">2</td>
+<td class="px-lg py-md">
+<span class="px-sm py-xs bg-secondary-container text-on-secondary-container rounded-full font-label-sm text-[10px] uppercase">En espera</span>
+</td>
+<td class="px-lg py-md">
+<button class="p-xs hover:text-error transition-colors"><span class="material-symbols-outlined" data-icon="cancel">cancel</span></button>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<!-- Hardware Status Section (Col 9-12) -->
+<section class="lg:col-span-4 space-y-md">
+<h3 class="font-headline-md text-headline-md">Estado del Hardware</h3>
+<!-- Printer Hardware Card -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-lg space-y-xl">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-md">
+<span class="material-symbols-outlined text-primary text-3xl" data-icon="print">print</span>
+<div>
+<p class="font-label-md font-bold">HP LaserJet Pro</p>
+<p class="text-label-sm text-on-surface-variant">ID: PRN-001</p>
+</div>
+</div>
+<span class="material-symbols-outlined text-emerald-500" data-icon="check_circle">check_circle</span>
+</div>
+<!-- Ink Levels -->
+<div class="space-y-md">
+<p class="font-label-md text-on-surface-variant uppercase">Niveles de Tóner</p>
+<div class="space-y-sm">
+<div class="flex justify-between text-label-sm">
+<span>Negro</span>
+<span>82%</span>
+</div>
+<div class="w-full bg-surface-container h-2 rounded-full overflow-hidden">
+<div class="bg-primary h-full" style="width: 82%"></div>
+</div>
+</div>
+<div class="grid grid-cols-3 gap-md">
+<div class="space-y-xs">
+<div class="w-full bg-cyan-100 h-1 rounded-full overflow-hidden">
+<div class="bg-cyan-500 h-full" style="width: 45%"></div>
+</div>
+<p class="text-[10px] text-center text-on-surface-variant uppercase">C</p>
+</div>
+<div class="space-y-xs">
+<div class="w-full bg-pink-100 h-1 rounded-full overflow-hidden">
+<div class="bg-pink-500 h-full" style="width: 60%"></div>
+</div>
+<p class="text-[10px] text-center text-on-surface-variant uppercase">M</p>
+</div>
+<div class="space-y-xs">
+<div class="w-full bg-yellow-100 h-1 rounded-full overflow-hidden">
+<div class="bg-yellow-500 h-full" style="width: 30%"></div>
+</div>
+<p class="text-[10px] text-center text-on-surface-variant uppercase">Y</p>
+</div>
+</div>
+</div>
+<!-- Paper Status -->
+<div class="p-md bg-surface-container-low rounded-lg flex items-center justify-between">
+<div class="flex items-center gap-sm">
+<span class="material-symbols-outlined text-on-surface-variant" data-icon="description">description</span>
+<span class="font-label-md">Bandeja 1 (A4)</span>
+</div>
+<span class="font-label-md font-bold">~150 hojas</span>
+</div>
+</div>
+</section>
+<!-- Print History Section (Col 1-12 Full Width) -->
+<section class="lg:col-span-12 space-y-md">
+<h3 class="font-headline-md text-headline-md">Historial Reciente</h3>
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-md">
+<!-- Job History Item 1 -->
+<div class="bg-surface-container-lowest border border-outline-variant p-md rounded-xl hover:shadow-lg transition-all">
+<div class="flex justify-between items-start mb-md">
+<div class="bg-surface-container p-sm rounded-lg">
+<span class="material-symbols-outlined text-on-surface-variant" data-icon="history">history</span>
+</div>
+<span class="font-metrics-lg text-label-md font-bold">$1.50</span>
+</div>
+<p class="font-label-md font-bold truncate">Curriculum_Vitae.pdf</p>
+<p class="text-label-sm text-on-surface-variant">PC-02 • 3 pág. • B/N</p>
+<div class="mt-md pt-md border-t border-outline-variant flex justify-between text-[11px] text-on-surface-variant uppercase">
+<span>14:25 PM</span>
+<span class="text-emerald-600 font-bold">Completado</span>
+</div>
+</div>
+<!-- Job History Item 2 -->
+<div class="bg-surface-container-lowest border border-outline-variant p-md rounded-xl hover:shadow-lg transition-all">
+<div class="flex justify-between items-start mb-md">
+<div class="bg-surface-container p-sm rounded-lg">
+<span class="material-symbols-outlined text-on-surface-variant" data-icon="history">history</span>
+</div>
+<span class="font-metrics-lg text-label-md font-bold">$0.50</span>
+</div>
+<p class="font-label-md font-bold truncate">Ticket_Bus.png</p>
+<p class="text-label-sm text-on-surface-variant">PC-08 • 1 pág. • B/N</p>
+<div class="mt-md pt-md border-t border-outline-variant flex justify-between text-[11px] text-on-surface-variant uppercase">
+<span>14:10 PM</span>
+<span class="text-emerald-600 font-bold">Completado</span>
+</div>
+</div>
+<!-- Job History Item 3 -->
+<div class="bg-surface-container-lowest border border-outline-variant p-md rounded-xl hover:shadow-lg transition-all">
+<div class="flex justify-between items-start mb-md">
+<div class="bg-surface-container p-sm rounded-lg">
+<span class="material-symbols-outlined text-on-surface-variant" data-icon="history">history</span>
+</div>
+<span class="font-metrics-lg text-label-md font-bold">$5.25</span>
+</div>
+<p class="font-label-md font-bold truncate">Libro_Colorear.pdf</p>
+<p class="text-label-sm text-on-surface-variant">PC-15 • 15 pág. • Color</p>
+<div class="mt-md pt-md border-t border-outline-variant flex justify-between text-[11px] text-on-surface-variant uppercase">
+<span>13:55 PM</span>
+<span class="text-emerald-600 font-bold">Completado</span>
+</div>
+</div>
+<!-- Job History Item 4 -->
+<div class="bg-surface-container-lowest border border-outline-variant p-md rounded-xl hover:shadow-lg transition-all">
+<div class="flex justify-between items-start mb-md">
+<div class="bg-surface-container p-sm rounded-lg">
+<span class="material-symbols-outlined text-on-surface-variant" data-icon="history">history</span>
+</div>
+<span class="font-metrics-lg text-label-md font-bold">$0.00</span>
+</div>
+<p class="font-label-md font-bold truncate">Prueba_Sistema.doc</p>
+<p class="text-label-sm text-on-surface-variant">PC-01 • 1 pág. • B/N</p>
+<div class="mt-md pt-md border-t border-outline-variant flex justify-between text-[11px] text-on-surface-variant uppercase">
+<span>13:30 PM</span>
+<span class="text-error font-bold">Cancelado</span>
+</div>
+</div>
+</div>
+</section>
+</div>
+</main>
+</div>
+<!-- Floating Action Button (FAB) - For print context -->
+<button class="fixed bottom-xl right-xl w-14 h-14 bg-primary text-on-primary rounded-full shadow-2xl flex items-center justify-center hover:scale-110 active:scale-95 transition-all md:hidden">
+<span class="material-symbols-outlined" data-icon="add">add</span>
+</button>
+<script>
+        // Micro-interactions and subtle effects
+        document.querySelectorAll('.hover\\:shadow-lg').forEach(card => {
+            card.addEventListener('mouseenter', () => {
+                card.style.transform = 'translateY(-2px)';
+            });
+            card.addEventListener('mouseleave', () => {
+                card.style.transform = 'translateY(0)';
+            });
+        });
+
+        // Simulating print queue progress
+        const progressBar = document.querySelector('.bg-emerald-100 .bg-primary'); // Actually the toner one in this structure, but let's target the logic
+        // No actual progress bar in the table for now, keeping it clean as requested.
+    </script>
+</body></html>

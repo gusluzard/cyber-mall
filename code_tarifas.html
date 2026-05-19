@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>CyberFlow | Rate Configuration</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "on-primary": "#ffffff",
+                      "on-surface-variant": "#45464d",
+                      "inverse-on-surface": "#eff1f3",
+                      "tertiary-fixed": "#fcdeb5",
+                      "on-secondary-fixed-variant": "#3a485c",
+                      "surface-container-lowest": "#ffffff",
+                      "secondary": "#515f74",
+                      "error": "#ba1a1a",
+                      "on-primary-fixed-variant": "#3f465c",
+                      "secondary-fixed": "#d5e3fd",
+                      "surface-container": "#eceef0",
+                      "surface": "#f7f9fb",
+                      "primary": "#000000",
+                      "primary-fixed": "#dae2fd",
+                      "surface-container-highest": "#e0e3e5",
+                      "on-tertiary": "#ffffff",
+                      "on-background": "#191c1e",
+                      "on-error": "#ffffff",
+                      "surface-variant": "#e0e3e5",
+                      "inverse-surface": "#2d3133",
+                      "on-primary-container": "#7c839b",
+                      "on-tertiary-container": "#98805d",
+                      "surface-dim": "#d8dadc",
+                      "on-secondary": "#ffffff",
+                      "secondary-fixed-dim": "#b9c7e0",
+                      "on-secondary-fixed": "#0d1c2f",
+                      "background": "#f7f9fb",
+                      "inverse-primary": "#bec6e0",
+                      "surface-container-low": "#f2f4f6",
+                      "tertiary-container": "#271901",
+                      "tertiary-fixed-dim": "#dec29a",
+                      "surface-container-high": "#e6e8ea",
+                      "surface-bright": "#f7f9fb",
+                      "secondary-container": "#d5e3fd",
+                      "on-primary-fixed": "#131b2e",
+                      "primary-fixed-dim": "#bec6e0",
+                      "on-secondary-container": "#57657b",
+                      "on-error-container": "#93000a",
+                      "outline": "#76777d",
+                      "error-container": "#ffdad6",
+                      "on-tertiary-fixed": "#271901",
+                      "surface-tint": "#565e74",
+                      "on-tertiary-fixed-variant": "#574425",
+                      "outline-variant": "#c6c6cd",
+                      "tertiary": "#000000",
+                      "primary-container": "#131b2e",
+                      "on-surface": "#191c1e"
+              },
+              "borderRadius": {
+                      "DEFAULT": "0.25rem",
+                      "lg": "0.5rem",
+                      "xl": "0.75rem",
+                      "full": "9999px"
+              },
+              "spacing": {
+                      "lg": "24px",
+                      "2xl": "48px",
+                      "base": "4px",
+                      "gutter": "24px",
+                      "sm": "8px",
+                      "xs": "4px",
+                      "margin": "32px",
+                      "3xl": "64px",
+                      "md": "16px",
+                      "xl": "32px"
+              },
+              "fontFamily": {
+                      "label-sm": ["Inter"],
+                      "body-md": ["Inter"],
+                      "body-lg": ["Inter"],
+                      "metrics-lg": ["Inter"],
+                      "headline-lg": ["Inter"],
+                      "display-lg": ["Inter"],
+                      "headline-md": ["Inter"],
+                      "label-md": ["Inter"]
+              },
+              "fontSize": {
+                      "label-sm": ["12px", {"lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "600"}],
+                      "body-md": ["16px", {"lineHeight": "24px", "letterSpacing": "0", "fontWeight": "400"}],
+                      "body-lg": ["18px", {"lineHeight": "28px", "letterSpacing": "0", "fontWeight": "400"}],
+                      "metrics-lg": ["32px", {"lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                      "headline-lg": ["32px", {"lineHeight": "40px", "letterSpacing": "-0.01em", "fontWeight": "600"}],
+                      "display-lg": ["48px", {"lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                      "headline-md": ["24px", {"lineHeight": "32px", "letterSpacing": "0", "fontWeight": "600"}],
+                      "label-md": ["14px", {"lineHeight": "20px", "letterSpacing": "0.02em", "fontWeight": "500"}]
+              }
+            },
+          },
+        }
+    </script>
+<style>
+        body { font-family: 'Inter', sans-serif; }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(8px);
+        }
+        .zebra-row:nth-child(even) {
+            background-color: #f7f9fb;
+        }
+        input:focus {
+            outline: none;
+            border-color: #000000 !important;
+            box-shadow: none !important;
+        }
+    </style>
+</head>
+<body class="bg-background text-on-surface">
+<div class="flex h-screen overflow-hidden">
+<!-- SideNavBar -->
+<aside class="hidden md:flex flex-col h-full py-xl px-lg gap-md bg-surface dark:bg-surface-container-lowest border-r border-outline-variant dark:border-outline w-64 shrink-0">
+<div class="mb-xl">
+<h1 class="font-headline-md text-headline-md font-bold text-primary">CyberFlow</h1>
+<p class="font-label-md text-label-md text-on-surface-variant">Admin Terminal</p>
+</div>
+<nav class="flex-1 space-y-sm">
+<a class="flex items-center gap-md px-md py-sm rounded-lg text-on-secondary-container font-medium hover:text-primary hover:bg-surface-container transition-all" href="#">
+<span class="material-symbols-outlined" data-icon="dashboard">dashboard</span>
+<span class="font-label-md text-label-md">Dashboard</span>
+</a>
+<a class="flex items-center gap-md px-md py-sm rounded-lg text-on-secondary-container font-medium hover:text-primary hover:bg-surface-container transition-all" href="#">
+<span class="material-symbols-outlined" data-icon="computer">computer</span>
+<span class="font-label-md text-label-md">Equipos</span>
+</a>
+<a class="flex items-center gap-md px-md py-sm rounded-lg text-primary font-bold bg-surface-container-high border-r-4 border-primary" href="#">
+<span class="material-symbols-outlined" data-icon="payments">payments</span>
+<span class="font-label-md text-label-md">Tarifas</span>
+</a>
+<a class="flex items-center gap-md px-md py-sm rounded-lg text-on-secondary-container font-medium hover:text-primary hover:bg-surface-container transition-all" href="#">
+<span class="material-symbols-outlined" data-icon="print">print</span>
+<span class="font-label-md text-label-md">Impresión</span>
+</a>
+<a class="flex items-center gap-md px-md py-sm rounded-lg text-on-secondary-container font-medium hover:text-primary hover:bg-surface-container transition-all" href="#">
+<span class="material-symbols-outlined" data-icon="analytics">analytics</span>
+<span class="font-label-md text-label-md">Reportes</span>
+</a>
+</nav>
+<div class="mt-auto pt-xl border-t border-outline-variant">
+<button class="w-full py-md px-lg bg-primary text-on-primary rounded-lg font-label-md text-label-md hover:bg-opacity-90 active:scale-[0.99] transition-all">
+                    Nueva Sesión
+                </button>
+</div>
+</aside>
+<!-- Main Content -->
+<main class="flex-1 overflow-y-auto bg-background">
+<!-- TopAppBar -->
+<header class="sticky top-0 z-10 flex justify-between items-center w-full px-gutter py-md bg-surface-container-lowest border-b border-outline-variant">
+<div class="flex items-center gap-lg">
+<button class="md:hidden p-base">
+<span class="material-symbols-outlined" data-icon="menu">menu</span>
+</button>
+<h2 class="font-headline-md text-headline-md font-bold text-primary">Configuración de Tarifas</h2>
+</div>
+<div class="flex items-center gap-md">
+<button class="p-sm hover:bg-surface-container-high rounded-full transition-colors">
+<span class="material-symbols-outlined" data-icon="notifications">notifications</span>
+</button>
+<button class="p-sm hover:bg-surface-container-high rounded-full transition-colors">
+<span class="material-symbols-outlined" data-icon="settings">settings</span>
+</button>
+<div class="h-8 w-8 rounded-full overflow-hidden border border-outline-variant">
+<img class="w-full h-full object-cover" data-alt="A professional close-up portrait of a tech administrator in a modern office setting. The lighting is crisp and clean, reflecting a high-contrast minimalist aesthetic. The background is softly blurred with neutral slate and navy tones. The subject has a confident expression, embodying efficiency and precision." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBfDbdgf3DL2Gf1LeUGeJUcwhD3dxomSd1xfZMuthhlw3Rk29GbYJ3vws69jBxTTGrpsQAmG4Sy_UqWiukMaiAVJinV7ay6SagBXp-ImTYCZWh0I5zvNBLFHnFhX6M1NTfQvFKvH0LjpvI1rQhopWPdbMW7-WV8quAe_xUkzeab4rASQ4JnTm4IskS-DLdA4E5FIe6tI5uTDlPlpuEazf-TzPquLgbR7PUK-TwmefW4ZQRHkQGngFzCDjtzPvnaCvWWQDJl4_eBSLk"/>
+</div>
+</div>
+</header>
+<div class="p-margin max-w-7xl mx-auto">
+<!-- Header Section -->
+<div class="mb-xl flex flex-col md:flex-row md:items-end justify-between gap-md">
+<div>
+<p class="font-body-md text-on-surface-variant">Manage your global pricing structures, printing costs, and exclusive member discounts from this central terminal.</p>
+</div>
+<div class="flex gap-sm">
+<button class="px-lg py-sm border border-outline text-on-surface font-label-md rounded-lg hover:bg-surface-container transition-all">Exportar CSV</button>
+<button class="px-lg py-sm bg-primary text-on-primary font-label-md rounded-lg hover:bg-opacity-90 active:scale-98 transition-all flex items-center gap-xs" onclick="toggleModal('modal-rate')">
+<span class="material-symbols-outlined text-[18px]" data-icon="add">add</span>
+                            Nueva Tarifa
+                        </button>
+</div>
+</div>
+<!-- Rates Grid (Bento Style) -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-lg">
+<!-- Hourly Rates Card -->
+<section class="lg:col-span-8 bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-shadow">
+<div class="px-xl py-lg border-b border-outline-variant flex justify-between items-center bg-white">
+<div class="flex items-center gap-sm">
+<span class="material-symbols-outlined text-primary" data-icon="schedule">schedule</span>
+<h3 class="font-headline-md text-headline-md">Tarifas por Hora</h3>
+</div>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left">
+<thead>
+<tr class="bg-surface-container-low border-b border-outline-variant">
+<th class="px-xl py-md font-label-md text-on-surface-variant">TIPO DE SESIÓN</th>
+<th class="px-xl py-md font-label-md text-on-surface-variant">DURACIÓN</th>
+<th class="px-xl py-md font-label-md text-on-surface-variant">COSTO</th>
+<th class="px-xl py-md font-label-md text-on-surface-variant text-right">ACCIONES</th>
+</tr>
+</thead>
+<tbody>
+<tr class="zebra-row group">
+<td class="px-xl py-md font-body-md">Estándar (Hora)</td>
+<td class="px-xl py-md font-body-md text-on-surface-variant">60 min</td>
+<td class="px-xl py-md font-metrics-lg text-metrics-lg">$1.00</td>
+<td class="px-xl py-md text-right">
+<button class="p-sm hover:bg-surface-container-high rounded-full transition-colors opacity-0 group-hover:opacity-100" onclick="toggleModal('modal-rate')">
+<span class="material-symbols-outlined" data-icon="edit">edit</span>
+</button>
+</td>
+</tr>
+<tr class="zebra-row group">
+<td class="px-xl py-md font-body-md">Media Hora</td>
+<td class="px-xl py-md font-body-md text-on-surface-variant">30 min</td>
+<td class="px-xl py-md font-metrics-lg text-metrics-lg">$0.60</td>
+<td class="px-xl py-md text-right">
+<button class="p-sm hover:bg-surface-container-high rounded-full transition-colors opacity-0 group-hover:opacity-100" onclick="toggleModal('modal-rate')">
+<span class="material-symbols-outlined" data-icon="edit">edit</span>
+</button>
+</td>
+</tr>
+<tr class="zebra-row group">
+<td class="px-xl py-md font-body-md">Pase Diario</td>
+<td class="px-xl py-md font-body-md text-on-surface-variant">Ilimitado</td>
+<td class="px-xl py-md font-metrics-lg text-metrics-lg">$8.00</td>
+<td class="px-xl py-md text-right">
+<button class="p-sm hover:bg-surface-container-high rounded-full transition-colors opacity-0 group-hover:opacity-100" onclick="toggleModal('modal-rate')">
+<span class="material-symbols-outlined" data-icon="edit">edit</span>
+</button>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<!-- Printing Rates Card -->
+<section class="lg:col-span-4 flex flex-col gap-lg">
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden p-xl shadow-sm hover:shadow-md transition-shadow">
+<div class="flex items-center gap-sm mb-xl">
+<span class="material-symbols-outlined text-primary" data-icon="print">print</span>
+<h3 class="font-headline-md text-headline-md">Impresión</h3>
+</div>
+<div class="space-y-lg">
+<div class="flex justify-between items-center p-md bg-background rounded-lg border border-outline-variant">
+<div>
+<p class="font-label-md text-on-surface-variant uppercase tracking-wider">Blanco y Negro</p>
+<p class="font-metrics-lg text-metrics-lg">$0.10 <span class="text-label-md font-normal text-on-surface-variant">/pag</span></p>
+</div>
+<button class="p-sm hover:bg-surface-container-high rounded-lg"><span class="material-symbols-outlined" data-icon="edit">edit</span></button>
+</div>
+<div class="flex justify-between items-center p-md bg-background rounded-lg border border-outline-variant">
+<div>
+<p class="font-label-md text-on-surface-variant uppercase tracking-wider">Color Full</p>
+<p class="font-metrics-lg text-metrics-lg">$0.50 <span class="text-label-md font-normal text-on-surface-variant">/pag</span></p>
+</div>
+<button class="p-sm hover:bg-surface-container-high rounded-lg"><span class="material-symbols-outlined" data-icon="edit">edit</span></button>
+</div>
+</div>
+</div>
+<!-- Quick Summary Info -->
+<div class="bg-primary text-on-primary rounded-xl p-xl shadow-lg relative overflow-hidden">
+<div class="relative z-10">
+<h4 class="font-label-md text-label-md opacity-80 mb-xs">Revenue Insight</h4>
+<p class="font-headline-md text-headline-md mb-md">Optimal Balance</p>
+<p class="font-body-md opacity-90 leading-relaxed">Current rates are 12% above local market average. Member retention is stable.</p>
+</div>
+<div class="absolute -right-4 -bottom-4 opacity-10">
+<span class="material-symbols-outlined text-[120px]" data-icon="insights">insights</span>
+</div>
+</div>
+</section>
+<!-- Special Discounts Card -->
+<section class="lg:col-span-12 bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden shadow-sm">
+<div class="px-xl py-lg border-b border-outline-variant flex justify-between items-center">
+<div class="flex items-center gap-sm">
+<span class="material-symbols-outlined text-primary" data-icon="loyalty">loyalty</span>
+<h3 class="font-headline-md text-headline-md">Descuentos Especiales &amp; Membresías</h3>
+</div>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-outline-variant">
+<div class="p-xl hover:bg-surface-container transition-colors group">
+<div class="flex justify-between items-start mb-md">
+<span class="px-sm py-xs bg-emerald-100 text-emerald-700 rounded-full font-label-sm text-label-sm">Active</span>
+<button class="material-symbols-outlined text-on-surface-variant group-hover:text-primary" data-icon="edit">edit</button>
+</div>
+<h4 class="font-headline-md text-headline-md mb-xs">Miembro VIP</h4>
+<p class="font-body-md text-on-surface-variant mb-lg">20% discount on all sessions. Free 1st hour weekly.</p>
+<div class="flex items-baseline gap-xs">
+<span class="font-metrics-lg text-metrics-lg">-$0.20</span>
+<span class="font-label-md text-on-surface-variant">per standard hour</span>
+</div>
+</div>
+<div class="p-xl hover:bg-surface-container transition-colors group">
+<div class="flex justify-between items-start mb-md">
+<span class="px-sm py-xs bg-emerald-100 text-emerald-700 rounded-full font-label-sm text-label-sm">Active</span>
+<button class="material-symbols-outlined text-on-surface-variant group-hover:text-primary" data-icon="edit">edit</button>
+</div>
+<h4 class="font-headline-md text-headline-md mb-xs">Estudiante</h4>
+<p class="font-body-md text-on-surface-variant mb-lg">15% discount with valid ID validation.</p>
+<div class="flex items-baseline gap-xs">
+<span class="font-metrics-lg text-metrics-lg">-$0.15</span>
+<span class="font-label-md text-on-surface-variant">per standard hour</span>
+</div>
+</div>
+<div class="p-xl hover:bg-surface-container transition-colors group">
+<div class="flex justify-between items-start mb-md">
+<span class="px-sm py-xs bg-surface-container-high text-on-surface-variant rounded-full font-label-sm text-label-sm">Disabled</span>
+<button class="material-symbols-outlined text-on-surface-variant group-hover:text-primary" data-icon="edit">edit</button>
+</div>
+<h4 class="font-headline-md text-headline-md mb-xs">Nocturno</h4>
+<p class="font-body-md text-on-surface-variant mb-lg">Flat rate for sessions after 10:00 PM.</p>
+<div class="flex items-baseline gap-xs">
+<span class="font-metrics-lg text-metrics-lg">$5.00</span>
+<span class="font-label-md text-on-surface-variant">all-night pass</span>
+</div>
+</div>
+</div>
+</section>
+</div>
+</div>
+</main>
+</div>
+<!-- Edit/New Modal -->
+<div class="fixed inset-0 z-50 flex items-center justify-center p-md opacity-0 pointer-events-none transition-all duration-300" id="modal-rate">
+<div class="absolute inset-0 bg-primary/40 backdrop-blur-sm" onclick="toggleModal('modal-rate')"></div>
+<div class="relative w-full max-w-md bg-white rounded-xl shadow-2xl overflow-hidden transform translate-y-4 transition-transform duration-300">
+<div class="p-xl border-b border-outline-variant flex justify-between items-center">
+<h3 class="font-headline-md text-headline-md">Configurar Tarifa</h3>
+<button class="p-sm hover:bg-surface-container-high rounded-full" onclick="toggleModal('modal-rate')">
+<span class="material-symbols-outlined" data-icon="close">close</span>
+</button>
+</div>
+<form class="p-xl space-y-lg">
+<div class="space-y-xs">
+<label class="font-label-md text-on-surface-variant">Nombre de la Tarifa</label>
+<input class="w-full px-md py-sm rounded-lg border border-outline-variant font-body-md focus:border-primary" type="text" value="Estándar (Hora)"/>
+</div>
+<div class="grid grid-cols-2 gap-md">
+<div class="space-y-xs">
+<label class="font-label-md text-on-surface-variant">Duración (min)</label>
+<input class="w-full px-md py-sm rounded-lg border border-outline-variant font-body-md focus:border-primary" type="number" value="60"/>
+</div>
+<div class="space-y-xs">
+<label class="font-label-md text-on-surface-variant">Precio ($)</label>
+<input class="w-full px-md py-sm rounded-lg border border-outline-variant font-body-md focus:border-primary" type="text" value="1.00"/>
+</div>
+</div>
+<div class="flex items-center gap-sm pt-md">
+<input class="rounded border-outline-variant text-primary focus:ring-0" id="tax" type="checkbox"/>
+<label class="font-label-md text-on-surface-variant" for="tax">Incluir impuestos automáticos</label>
+</div>
+<div class="flex gap-md pt-xl">
+<button class="flex-1 px-lg py-md border border-outline rounded-lg font-label-md text-label-md hover:bg-surface-container transition-all" onclick="toggleModal('modal-rate')" type="button">Cancelar</button>
+<button class="flex-1 px-lg py-md bg-primary text-on-primary rounded-lg font-label-md text-label-md hover:bg-opacity-90 active:scale-98 transition-all" type="submit">Guardar Cambios</button>
+</div>
+</form>
+</div>
+</div>
+<script>
+        function toggleModal(id) {
+            const modal = document.getElementById(id);
+            const content = modal.querySelector('.relative');
+            
+            if (modal.classList.contains('opacity-0')) {
+                modal.classList.remove('opacity-0', 'pointer-events-none');
+                setTimeout(() => {
+                    content.classList.remove('translate-y-4');
+                }, 10);
+            } else {
+                content.classList.add('translate-y-4');
+                setTimeout(() => {
+                    modal.classList.add('opacity-0', 'pointer-events-none');
+                }, 200);
+            }
+        }
+
+        // Simple feedback for interaction
+        document.querySelectorAll('button').forEach(btn => {
+            btn.addEventListener('click', function(e) {
+                if (this.type === 'submit') e.preventDefault();
+            });
+        });
+    </script>
+</body></html>
