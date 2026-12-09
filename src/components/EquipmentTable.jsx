@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { useEquipment, calcularCostoStatic } from '../context/EquipmentContext';
+import { useEquipment } from '../context/EquipmentContext';
 
 export default function EquipmentTable() {
   const {
@@ -9,6 +9,7 @@ export default function EquipmentTable() {
     reanudarSesion,
     terminarSesion,
     toggleMantenimiento,
+    calcularCosto,
   } = useEquipment();
 
   // Ticker local para actualizar segundos transcurridos
@@ -16,7 +17,9 @@ export default function EquipmentTable() {
 
   // Estados de Modales Locales
   const [modalIniciar, setModalIniciar] = useState({ abierto: false, eqId: '' });
-  const [clienteNombre, setClienteNombre] = useState('');
+  const [duracionMinutos, setDuracionMinutos] = useState('');
+  const [avisoVencido, setAvisoVencido] = useState(null);
+  const [avisosEmitidos, setAvisosEmitidos] = useState({});
   
   const [modalCobrar, setModalCobrar] = useState({
     abierto: false,
@@ -33,6 +36,22 @@ export default function EquipmentTable() {
     return () => clearInterval(timer);
   }, []);
 
+  useEffect(() => {
+    const vencido = equipos.find((eq) => eq.estado === 'Ocupado' && eq.tiempoLimiteSegundos && obtenerSegundos(eq) >= eq.tiempoLimiteSegundos && !avisosEmitidos[eq.sesionId]);
+    if (!vencido) return;
+    setAvisosEmitidos((actuales) => ({ ...actuales, [vencido.sesionId]: true }));
+    setAvisoVencido(`El tiempo de ${vencido.nombre} terminó. La sesión sigue activa.`);
+    try {
+      const audio = new AudioContext();
+      const tono = audio.createOscillator();
+      tono.connect(audio.destination);
+      tono.frequency.value = 880;
+      tono.start();
+      tono.stop(audio.currentTime + 0.35);
+      tono.onended = () => audio.close();
+    } catch { /* El aviso visual permanece disponible. */ }
+  }, [equipos, now, avisosEmitidos]);
+
   const formatTime = (totalSeconds) => {
     const h = Math.floor(totalSeconds / 3600).toString().padStart(2, '0');
     const m = Math.floor((totalSeconds % 3600) / 60).toString().padStart(2, '0');
@@ -47,18 +66,18 @@ export default function EquipmentTable() {
   };
 
   const handleAbrirIniciar = (id) => {
-    setClienteNombre('');
+    setDuracionMinutos('');
     setModalIniciar({ abierto: true, eqId: id });
   };
 
   const handleConfirmarIniciar = () => {
-    iniciarSesion(modalIniciar.eqId, clienteNombre || 'Invitado');
+    iniciarSesion(modalIniciar.eqId, 'Invitado', duracionMinutos || null);
     setModalIniciar({ abierto: false, eqId: '' });
   };
 
   const handleAbrirCobrar = (eq) => {
     const segundos = obtenerSegundos(eq);
-    const costo = calcularCostoStatic(segundos);
+    const costo = calcularCosto(segundos);
     setModalCobrar({
       abierto: true,
       eqId: eq.id,
@@ -89,7 +108,8 @@ export default function EquipmentTable() {
           <tbody className="divide-y divide-outline-variant">
             {equipos.map((eq) => {
               const segundos = obtenerSegundos(eq);
-              const costo = calcularCostoStatic(segundos);
+              const costo = calcularCosto(segundos);
+              const restante = eq.tiempoLimiteSegundos ? Math.max(0, eq.tiempoLimiteSegundos - segundos) : null;
               const estaPausado = eq.estado === 'Ocupado' && !eq.tiempoInicio;
 
               return (
@@ -101,7 +121,10 @@ export default function EquipmentTable() {
                         <span className="material-symbols-outlined text-primary" data-icon="desktop_windows">desktop_windows</span>
                       </div>
                       <div>
-                        <p className="font-headline-md text-headline-md text-[18px] text-primary">Estación {eq.nombre}</p>
+                        <div className="flex items-center gap-xs">
+                          <p className="font-headline-md text-headline-md text-[18px] text-primary">Estación {eq.nombre}</p>
+                          <div className={`w-2 h-2 rounded-full ${eq.conectado ? 'bg-emerald-500 animate-pulse' : 'bg-red-400'}`} title={eq.conectado ? "En línea" : "Desconectado"}></div>
+                        </div>
                         <p className="font-label-sm text-label-sm text-on-surface-variant">{eq.tipo}</p>
                       </div>
                     </div>
@@ -141,6 +164,7 @@ export default function EquipmentTable() {
                         <p className="font-body-md text-body-md font-semibold text-primary">
                           {formatTime(segundos)} <span className="text-on-surface-variant font-normal">(${costo})</span>
                         </p>
+                        {restante !== null && <p className={`text-xs font-semibold ${restante === 0 ? 'text-red-600' : 'text-indigo-700'}`}>{restante === 0 ? 'Tiempo agotado' : `Restante: ${formatTime(restante)}`}</p>}
                         <p className="text-[11px] text-on-surface-variant">Cliente: {eq.cliente}</p>
                       </div>
                     ) : (
@@ -216,25 +240,22 @@ export default function EquipmentTable() {
       </div>
 
       {/* Modal 1: Iniciar Sesión (Local) */}
+      {avisoVencido && <div role="alert" className="fixed top-5 right-5 z-[60] max-w-sm rounded-xl bg-amber-100 border border-amber-300 p-lg text-amber-950 shadow-xl"><div className="flex items-start justify-between gap-md"><p>{avisoVencido}</p><button aria-label="Cerrar aviso" onClick={() => setAvisoVencido(null)} className="font-bold">×</button></div></div>}
       {modalIniciar.abierto && (
         <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-md">
           <div className="bg-white rounded-xl border border-outline-variant max-w-md w-full p-lg shadow-2xl animate-fade-in">
             <h3 className="font-headline-md text-headline-md text-primary mb-sm">Iniciar Sesión</h3>
             <p className="text-on-surface-variant font-body-md mb-md">
-              Asigna un cliente para la estación <strong className="text-primary">{modalIniciar.eqId}</strong> desde la lista.
+              Configura la duración de la sesión para <strong className="text-primary">{modalIniciar.eqId}</strong> desde la lista.
             </p>
             <div className="space-y-md">
-              <div>
-                <label className="block text-label-sm text-on-surface-variant mb-xs font-semibold">NOMBRE DEL CLIENTE</label>
-                <input 
-                  type="text" 
-                  value={clienteNombre}
-                  onChange={(e) => setClienteNombre(e.target.value)}
-                  placeholder="Ej. Juan Pérez (Dejar en blanco para Invitado)"
-                  className="w-full bg-surface-container-low border border-outline-variant rounded-lg px-md py-sm focus:outline-none focus:border-primary text-body-md"
-                  autoFocus
-                />
-              </div>
+            </div>
+            <div className="mt-md">
+              <label className="block text-label-sm text-on-surface-variant mb-xs font-semibold">DURACIÓN (OPCIONAL)</label>
+              <select value={duracionMinutos} onChange={(e) => setDuracionMinutos(e.target.value)} className="w-full bg-surface-container-low border border-outline-variant rounded-lg px-md py-sm text-body-md">
+                <option value="">Sin límite (cobro por tiempo)</option>
+                {[15, 30, 45, 60, 90, 120].map((minutos) => <option key={minutos} value={minutos}>{minutos} minutos</option>)}
+              </select>
             </div>
             <div className="flex gap-md mt-lg justify-end">
               <button 

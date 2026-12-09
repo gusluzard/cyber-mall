@@ -1,0 +1,84 @@
+{
+    "equipos":  [
+                    {
+                        "id":  "PC-01",
+                        "nombre":  "PC-01",
+                        "estado":  "Disponible",
+                        "tipo":  "ZONA GAMING",
+                        "specs":  "Ryzen 7 / RTX 3060",
+                        "ultimaSesion":  "Sin sesiones",
+                        "tiempoInicio":  null,
+                        "tiempoAcumulado":  0,
+                        "tiempoLimiteSegundos":  null,
+                        "sesionId":  null,
+                        "cliente":  "",
+                        "conectado":  false
+                    },
+                    {
+                        "id":  "PC-02",
+                        "nombre":  "PC-02",
+                        "estado":  "Disponible",
+                        "tipo":  "ZONA GAMING",
+                        "specs":  "Ryzen 7 / RTX 3060",
+                        "ultimaSesion":  "Sin sesiones",
+                        "tiempoInicio":  null,
+                        "tiempoAcumulado":  0,
+                        "tiempoLimiteSegundos":  null,
+                        "sesionId":  null,
+                        "cliente":  "",
+                        "conectado":  false
+                    },
+                    {
+                        "id":  "PC-03",
+                        "nombre":  "PC-03",
+                        "estado":  "Disponible",
+                        "tipo":  "TRABAJO",
+                        "specs":  "Ryzen 5 / 8GB RAM / Office",
+                        "ultimaSesion":  "Sin sesiones",
+                        "tiempoInicio":  null,
+                        "tiempoAcumulado":  0,
+                        "tiempoLimiteSegundos":  null,
+                        "sesionId":  null,
+                        "cliente":  "",
+                        "conectado":  false
+                    },
+                    {
+                        "id":  "PC-04",
+                        "nombre":  "PC-04",
+                        "estado":  "Disponible",
+                        "tipo":  "TRABAJO",
+                        "specs":  "Ryzen 5 / 8GB RAM / Office",
+                        "ultimaSesion":  "Sin sesiones",
+                        "tiempoInicio":  null,
+                        "tiempoAcumulado":  0,
+                        "tiempoLimiteSegundos":  null,
+                        "sesionId":  null,
+                        "cliente":  "",
+                        "conectado":  false
+                    },
+                    {
+                        "id":  "PC-05",
+                        "nombre":  "PC-05",
+                        "estado":  "Mantenimiento",
+                        "tipo":  "ZONA GAMING",
+                        "specs":  "RTX 3070 / 32GB RAM / 240Hz",
+                        "ultimaSesion":  "Sin sesiones",
+                        "tiempoInicio":  null,
+                        "tiempoAcumulado":  0,
+                        "tiempoLimiteSegundos":  null,
+                        "sesionId":  null,
+                        "cliente":  "",
+                        "conectado":  false
+                    }
+                ],
+    "tarifasConfig":  {
+                          "costoPorMinuto":  0.02,
+                          "costoMenos15Min":  0.35,
+                          "costo30Min":  0.6,
+                          "costo60Min":  1
+                      },
+    "dailyRevenue":  0,
+    "historialSesiones":  [
+
+                          ]
+}

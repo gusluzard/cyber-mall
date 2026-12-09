@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { useEquipment, calcularCostoStatic } from '../context/EquipmentContext';
+import { useEquipment } from '../context/EquipmentContext';
 
 export default function DashboardPage() {
   const {
@@ -9,6 +9,7 @@ export default function DashboardPage() {
     pausarSesion,
     reanudarSesion,
     terminarSesion,
+    calcularCosto,
   } = useEquipment();
 
   // Ticker local para forzar actualización de tiempo transcurrido por segundo
@@ -16,7 +17,9 @@ export default function DashboardPage() {
 
   // Estado de los Modales
   const [modalIniciar, setModalIniciar] = useState({ abierto: false, eqId: '' });
-  const [clienteNombre, setClienteNombre] = useState('');
+  const [duracionMinutos, setDuracionMinutos] = useState('');
+  const [avisoVencido, setAvisoVencido] = useState(null);
+  const [avisosEmitidos, setAvisosEmitidos] = useState({});
   
   const [modalCobrar, setModalCobrar] = useState({
     abierto: false,
@@ -48,25 +51,41 @@ export default function DashboardPage() {
     return eq.tiempoAcumulado + Math.floor((now - eq.tiempoInicio) / 1000);
   };
 
+  useEffect(() => {
+    const vencido = equipos.find((eq) => eq.estado === 'Ocupado' && eq.tiempoLimiteSegundos && obtenerSegundos(eq) >= eq.tiempoLimiteSegundos && !avisosEmitidos[eq.sesionId]);
+    if (!vencido) return;
+    setAvisosEmitidos((actuales) => ({ ...actuales, [vencido.sesionId]: true }));
+    setAvisoVencido(`El tiempo de ${vencido.nombre} terminó. La sesión sigue activa.`);
+    try {
+      const audio = new AudioContext();
+      const tono = audio.createOscillator();
+      tono.connect(audio.destination);
+      tono.frequency.value = 880;
+      tono.start();
+      tono.stop(audio.currentTime + 0.35);
+      tono.onended = () => audio.close();
+    } catch { /* El aviso visual permanece disponible. */ }
+  }, [equipos, now, avisosEmitidos]);
+
   // Contadores dinámicos
   const equiposOcupados = equipos.filter(eq => eq.estado === 'Ocupado').length;
   const porcentajeOcupacion = ((equiposOcupados / 5) * 100).toFixed(0);
 
   // Manejar inicio de sesión
   const handleAbrirIniciar = (id) => {
-    setClienteNombre('');
+    setDuracionMinutos('');
     setModalIniciar({ abierto: true, eqId: id });
   };
 
   const handleConfirmarIniciar = () => {
-    iniciarSesion(modalIniciar.eqId, clienteNombre || 'Invitado');
+    iniciarSesion(modalIniciar.eqId, 'Invitado', duracionMinutos || null);
     setModalIniciar({ abierto: false, eqId: '' });
   };
 
   // Manejar término de sesión (abrir modal de cobro)
   const handleAbrirCobrar = (eq) => {
     const segundos = obtenerSegundos(eq);
-    const costo = calcularCostoStatic(segundos);
+    const costo = calcularCosto(segundos);
     setModalCobrar({
       abierto: true,
       eqId: eq.id,
@@ -126,7 +145,8 @@ export default function DashboardPage() {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-gutter">
         {equipos.map((eq) => {
           const segundos = obtenerSegundos(eq);
-          const costo = calcularCostoStatic(segundos);
+          const costo = calcularCosto(segundos);
+          const restante = eq.tiempoLimiteSegundos ? Math.max(0, eq.tiempoLimiteSegundos - segundos) : null;
 
           // Renderizar tarjetas basadas en el estado
           if (eq.estado === 'Disponible') {
@@ -134,7 +154,10 @@ export default function DashboardPage() {
               <div key={eq.id} className="group bg-surface-container-lowest border border-outline-variant rounded-xl p-lg hover:shadow-md transition-all flex flex-col justify-between min-h-[220px]">
                 <div>
                   <div className="flex justify-between items-start mb-md">
-                    <h3 className="font-headline-md text-headline-md text-primary">{eq.nombre}</h3>
+                    <div className="flex items-center gap-xs">
+                      <h3 className="font-headline-md text-headline-md text-primary">{eq.nombre}</h3>
+                      <div className={`w-2 h-2 rounded-full ${eq.conectado ? 'bg-emerald-500 animate-pulse' : 'bg-red-400'}`} title={eq.conectado ? "Agente En línea" : "Agente Desconectado"}></div>
+                    </div>
                     <span className="bg-emerald-100 text-emerald-700 px-sm py-1 rounded-full font-label-sm text-label-sm">Available</span>
                   </div>
                   <div className="h-1 bg-surface-container-high rounded-full mb-lg"></div>
@@ -163,7 +186,10 @@ export default function DashboardPage() {
               <div key={eq.id} className="group bg-surface-container-lowest border-2 border-primary-container rounded-xl p-lg shadow-sm flex flex-col justify-between min-h-[220px]">
                 <div>
                   <div className="flex justify-between items-start mb-md">
-                    <h3 className="font-headline-md text-headline-md text-primary">{eq.nombre}</h3>
+                    <div className="flex items-center gap-xs">
+                      <h3 className="font-headline-md text-headline-md text-primary">{eq.nombre}</h3>
+                      <div className={`w-2 h-2 rounded-full ${eq.conectado ? 'bg-emerald-500 animate-pulse' : 'bg-red-400'}`} title={eq.conectado ? "Agente En línea" : "Agente Desconectado"}></div>
+                    </div>
                     <span className={`px-sm py-1 rounded-full font-label-sm text-label-sm ${estaPausado ? 'bg-amber-100 text-amber-800' : 'bg-blue-100 text-blue-700'}`}>
                       {estaPausado ? 'Pausado' : 'Occupied'}
                     </span>
@@ -173,6 +199,7 @@ export default function DashboardPage() {
                       Cliente: <span className="font-bold text-primary">{eq.cliente}</span>
                     </p>
                     <p className="font-metrics-lg text-metrics-lg text-primary tabular-nums">{formatTime(segundos)}</p>
+                    {restante !== null && <p className={`font-label-sm font-semibold ${restante === 0 ? 'text-red-600' : 'text-indigo-700'}`}>{restante === 0 ? 'Tiempo agotado' : `Restante: ${formatTime(restante)}`}</p>}
                   </div>
                 </div>
                 <div className="flex justify-between items-end mt-4">
@@ -216,7 +243,10 @@ export default function DashboardPage() {
               <div key={eq.id} className="group bg-surface-container-low border border-outline-variant opacity-70 rounded-xl p-lg cursor-not-allowed flex flex-col justify-between min-h-[220px]">
                 <div>
                   <div className="flex justify-between items-start mb-md">
-                    <h3 className="font-headline-md text-headline-md text-on-surface-variant">{eq.nombre}</h3>
+                    <div className="flex items-center gap-xs">
+                      <h3 className="font-headline-md text-headline-md text-on-surface-variant">{eq.nombre}</h3>
+                      <div className={`w-2 h-2 rounded-full ${eq.conectado ? 'bg-emerald-500 animate-pulse' : 'bg-red-400'}`} title={eq.conectado ? "Agente En línea" : "Agente Desconectado"}></div>
+                    </div>
                     <span className="bg-red-100 text-red-700 px-sm py-1 rounded-full font-label-sm text-label-sm">Disabled</span>
                   </div>
                   <div className="h-1 bg-outline-variant rounded-full mb-lg"></div>
@@ -260,24 +290,22 @@ export default function DashboardPage() {
       </div>
 
       {/* Modal 1: Iniciar Sesión */}
+      {avisoVencido && <div role="alert" className="fixed top-5 right-5 z-[60] max-w-sm rounded-xl bg-amber-100 border border-amber-300 p-lg text-amber-950 shadow-xl"><div className="flex items-start justify-between gap-md"><p>{avisoVencido}</p><button aria-label="Cerrar aviso" onClick={() => setAvisoVencido(null)} className="font-bold">×</button></div></div>}
       {modalIniciar.abierto && (
         <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-md">
           <div className="bg-white rounded-xl border border-outline-variant max-w-md w-full p-lg shadow-2xl animate-fade-in">
             <h3 className="font-headline-md text-headline-md text-primary mb-sm">Iniciar Sesión</h3>
             <p className="text-on-surface-variant font-body-md mb-md">
-              Asigna un cliente para la estación <strong className="text-primary">{modalIniciar.eqId}</strong>.
+              Configura la duración de la sesión para <strong className="text-primary">{modalIniciar.eqId}</strong>.
             </p>
             <div className="space-y-md">
-              <div>
-                <label className="block text-label-sm text-on-surface-variant mb-xs font-semibold">NOMBRE DEL CLIENTE</label>
-                <input 
-                  type="text" 
-                  value={clienteNombre}
-                  onChange={(e) => setClienteNombre(e.target.value)}
-                  placeholder="Ej. Juan Pérez (Dejar en blanco para Invitado)"
-                  className="w-full bg-surface-container-low border border-outline-variant rounded-lg px-md py-sm focus:outline-none focus:border-primary text-body-md"
-                  autoFocus
-                />
+              <div className="space-y-sm">
+                <label className="block text-label-sm text-on-surface-variant font-semibold">DURACIÓN (OPCIONAL)</label>
+                <select value={duracionMinutos} onChange={(e) => setDuracionMinutos(e.target.value)} className="w-full bg-surface-container-low border border-outline-variant rounded-lg px-md py-sm text-body-md">
+                  <option value="">Sin límite (cobro por tiempo)</option>
+                  {[15, 30, 45, 60, 90, 120].map((minutos) => <option key={minutos} value={minutos}>{minutos} minutos</option>)}
+                </select>
+                <input type="number" min="1" step="1" value={duracionMinutos} onChange={(e) => setDuracionMinutos(e.target.value)} placeholder="O escribe minutos, por ejemplo 20" className="w-full bg-surface-container-low border border-outline-variant rounded-lg px-md py-sm text-body-md" />
               </div>
               <div className="p-md bg-surface-container-low rounded-lg space-y-xs">
                 <p className="font-label-sm text-label-sm text-on-surface-variant uppercase font-semibold">Tarifas del Sistema:</p>
