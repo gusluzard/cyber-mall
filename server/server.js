@@ -185,24 +185,46 @@ io.on('connection', (socket) => {
   // Client PC Registration (Agent)
   socket.on('client:register', (data) => {
     const { pcId } = data;
-    if (pcId) {
-      connectedClients.set(pcId, socket.id);
-      socket.pcId = pcId;
-      console.log(`Equipo registrado: ${pcId} en socket ${socket.id}`);
-
-      // Update connection state in db (match by id OR nombre)
-      const currentDB = readDB();
-      currentDB.equipos = currentDB.equipos.map(eq => {
-        if (eq.id === pcId || eq.nombre === pcId) {
-          return { ...eq, conectado: true };
-        }
-        return eq;
-      });
-      writeDB(currentDB);
-
-      // Broadcast update to all connected administrators
-      io.emit('state:update', currentDB);
+    if (!pcId) {
+      socket.emit('client:error', { message: 'Falta el ID de este equipo.' });
+      return;
     }
+
+    const currentDB = readDB();
+    const equipo = currentDB.equipos.find(eq => eq.id === pcId || eq.nombre === pcId);
+    if (!equipo) {
+      socket.emit('client:error', { message: `El ID ${pcId} no está registrado en el administrador.` });
+      return;
+    }
+
+    const previousSocketId = connectedClients.get(equipo.id);
+    connectedClients.set(equipo.id, socket.id);
+    socket.pcId = equipo.id;
+    if (previousSocketId && previousSocketId !== socket.id) {
+      io.sockets.sockets.get(previousSocketId)?.disconnect(true);
+    }
+
+    currentDB.equipos = currentDB.equipos.map(eq =>
+      eq.id === equipo.id ? { ...eq, conectado: true } : eq
+    );
+    writeDB(currentDB);
+    io.emit('state:update', currentDB);
+
+    // Send the authoritative session snapshot after registration/reconnection.
+    const equipoActual = currentDB.equipos.find(eq => eq.id === equipo.id);
+    const tiempoInicio = equipoActual?.tiempoInicio ?? null;
+    const transcurridos = (equipoActual?.tiempoAcumulado || 0) + (tiempoInicio
+      ? Math.max(0, Math.floor((Date.now() - tiempoInicio) / 1000))
+      : 0);
+    socket.emit('session:state', {
+      estado: equipoActual?.estado || 'Disponible',
+      cliente: equipoActual?.cliente || 'Invitado',
+      tarifas: currentDB.tarifasConfig,
+      segundosTranscurridos: transcurridos,
+      tiempoLimiteSegundos: equipoActual?.tiempoLimiteSegundos ?? null,
+      pausado: equipoActual?.estado === 'Ocupado' && !tiempoInicio
+    });
+    console.log(`Equipo registrado: ${equipo.id} en socket ${socket.id}`);
   });
 
   // ADMIN ACTION: Start Session
@@ -232,7 +254,8 @@ io.on('connection', (socket) => {
     if (clientSocketId) {
       io.to(clientSocketId).emit('session:start', {
         cliente: cliente || 'Invitado',
-        tarifas: currentDB.tarifasConfig
+        tarifas: currentDB.tarifasConfig,
+        tiempoLimiteSegundos: currentDB.equipos.find(eq => eq.id === id)?.tiempoLimiteSegundos ?? null
       });
     }
   });
@@ -370,7 +393,7 @@ io.on('connection', (socket) => {
   // Handle Socket Disconnection
   socket.on('disconnect', () => {
     console.log(`Conexión finalizada: ${socket.id}`);
-    if (socket.pcId) {
+      if (socket.pcId && connectedClients.get(socket.pcId) === socket.id) {
       connectedClients.delete(socket.pcId);
       console.log(`Equipo desconectado de red: ${socket.pcId}`);
 

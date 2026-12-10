@@ -1,0 +1,30 @@
+<Window x:Class="CyberFlowAgent.ExitConfirmationWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Confirmar salida" Height="200" Width="360" WindowStartupLocation="CenterOwner" ResizeMode="NoResize" Background="#0F172A" FontFamily="{StaticResource AppFontFamily}">
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <TextBlock Text="Introduce credenciales para cerrar la aplicación" Foreground="#E2E8F0" Margin="0,0,0,12"/>
+
+        <StackPanel Grid.Row="1" Orientation="Vertical" Margin="0,0,0,12">
+            <StackPanel Orientation="Horizontal" Margin="0,4">
+                <TextBlock Text="Usuario:" Width="80" Foreground="#E2E8F0" VerticalAlignment="Center"/>
+                <TextBox x:Name="UsernameBox" Width="200"/>
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Margin="0,4">
+                <TextBlock Text="Contraseña:" Width="80" Foreground="#E2E8F0" VerticalAlignment="Center"/>
+                <PasswordBox x:Name="PasswordBox" Width="200"/>
+            </StackPanel>
+        </StackPanel>
+
+        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button Width="88" Height="34" Margin="8,0,0,0" Click="OnCancelClick" Background="#64748B" Foreground="White" BorderThickness="0">Cancelar</Button>
+            <Button Width="88" Height="34" Margin="8,0,0,0" Click="OnOkClick" Background="#2563EB" Foreground="White" BorderThickness="0">Aceptar</Button>
+        </StackPanel>
+    </Grid>
+</Window>

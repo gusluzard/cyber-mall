@@ -1,60 +1,59 @@
 import React from 'react';
 import { NavLink } from 'react-router-dom';
 
+const links = [
+  { to: '/dashboard', icon: 'space_dashboard', label: 'Resumen' },
+  { to: '/equipos', icon: 'computer', label: 'Equipos' },
+  { to: '/tarifas', icon: 'payments', label: 'Tarifas' },
+  { to: '/impresion', icon: 'print', label: 'Impresión' },
+  { to: '/reportes', icon: 'analytics', label: 'Reportes' },
+];
+
 export default function Sidebar() {
   return (
-    <aside className="hidden md:flex flex-col h-full py-xl px-lg gap-md bg-surface border-r border-outline-variant w-64 shrink-0">
-      <div className="mb-xl px-sm">
-        <h1 className="font-headline-md text-headline-md font-bold text-primary">CyberMall</h1>
-        <p className="font-label-md text-label-md text-on-surface-variant opacity-70">Admin Terminal</p>
+    <aside className="hidden md:flex h-full w-[250px] shrink-0 flex-col bg-[#173438] px-4 py-6 text-white">
+      <div className="mb-10 flex items-center gap-3 px-2">
+        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#b7df72] text-[#173438]">
+          <span className="material-symbols-outlined" data-icon="bolt">bolt</span>
+        </div>
+        <div>
+          <h1 className="text-[17px] font-bold tracking-tight">CyberMall</h1>
+          <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#a8bfba]">Control de operaciones</p>
+        </div>
       </div>
-      <nav className="flex-1 space-y-base">
-        <NavLink 
-          to="/dashboard"
-          className={({ isActive }) => `flex items-center gap-md px-md py-sm rounded-lg font-medium transition-all group ${isActive ? 'text-primary font-bold bg-surface-container-high border-r-4 border-primary' : 'text-on-secondary-container hover:text-primary hover:bg-surface-container'}`}
-        >
-          <span className="material-symbols-outlined" data-icon="dashboard">dashboard</span>
-          <span className="font-label-md text-label-md">Dashboard</span>
-        </NavLink>
-        <NavLink 
-          to="/equipos"
-          className={({ isActive }) => `flex items-center gap-md px-md py-sm rounded-lg font-medium transition-all ${isActive ? 'text-primary font-bold bg-surface-container-high border-r-4 border-primary' : 'text-on-secondary-container hover:text-primary hover:bg-surface-container'}`}
-        >
-          <span className="material-symbols-outlined" data-icon="computer">computer</span>
-          <span className="font-label-md text-label-md">Equipos</span>
-        </NavLink>
-        <NavLink 
-          to="/tarifas"
-          className={({ isActive }) => `flex items-center gap-md px-md py-sm rounded-lg font-medium transition-all ${isActive ? 'text-primary font-bold bg-surface-container-high border-r-4 border-primary' : 'text-on-secondary-container hover:text-primary hover:bg-surface-container'}`}
-        >
-          <span className="material-symbols-outlined" data-icon="payments">payments</span>
-          <span className="font-label-md text-label-md">Tarifas</span>
-        </NavLink>
-        <NavLink 
-          to="/impresion"
-          className={({ isActive }) => `flex items-center gap-md px-md py-sm rounded-lg font-medium transition-all ${isActive ? 'text-primary font-bold bg-surface-container-high border-r-4 border-primary' : 'text-on-secondary-container hover:text-primary hover:bg-surface-container'}`}
-        >
-          <span className="material-symbols-outlined" data-icon="print">print</span>
-          <span className="font-label-md text-label-md">Impresión</span>
-        </NavLink>
-        <NavLink 
-          to="/reportes"
-          className={({ isActive }) => `flex items-center gap-md px-md py-sm rounded-lg font-medium transition-all ${isActive ? 'text-primary font-bold bg-surface-container-high border-r-4 border-primary' : 'text-on-secondary-container hover:text-primary hover:bg-surface-container'}`}
-        >
-          <span className="material-symbols-outlined" data-icon="analytics">analytics</span>
-          <span className="font-label-md text-label-md">Reportes</span>
-        </NavLink>
+
+      <p className="mb-3 px-3 text-[10px] font-bold uppercase tracking-[0.18em] text-[#849e99]">Administración</p>
+      <nav className="flex-1 space-y-1">
+        {links.map(({ to, icon, label }) => (
+          <NavLink
+            key={to}
+            to={to}
+            className={({ isActive }) => `group relative flex items-center gap-3 rounded-lg px-3 py-3 text-[13px] font-medium transition-colors ${isActive ? 'bg-[#285153] text-white' : 'text-[#c1d0cc] hover:bg-[#214548] hover:text-white'}`}
+          >
+            {({ isActive }) => (
+              <>
+                {isActive && <span className="absolute bottom-2 left-0 top-2 w-[3px] rounded-r bg-[#b7df72]" />}
+                <span className={`material-symbols-outlined text-[20px] ${isActive ? 'text-[#c5e987]' : 'text-[#8da9a3]'}`} data-icon={icon}>{icon}</span>
+                <span>{label}</span>
+              </>
+            )}
+          </NavLink>
+        ))}
       </nav>
-      <div className="mt-auto flex flex-col gap-md pt-lg border-t border-outline-variant">
-        <button className="w-full bg-primary text-on-primary py-md rounded-lg font-label-md text-label-md active:scale-[0.99] transition-transform duration-200">
-            Nueva Sesión
-        </button>
-        <div className="flex items-center gap-md px-sm">
-          <img alt="Admin Avatar" className="w-10 h-10 rounded-full border border-outline-variant object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDH9PBk48WCLNZYwPVWnCzMjyukobod114KTZ7HbuslCjyv5nlGwxFpO9w9zEvWe8Hk_9icff6FKEDC1EprW1C4mzd-BZY2KqYpkjbcCp9cOaXa4t1Cj9WEjq2J_6vrsexP1kMmSiCWYO2Ev--KupXfQt6GfQ-tRFOSsmlL_xJDoX_q4s9Ve-NyEgsVdFf7hnTMeHePCoTJUUCurLUojaEBaWEj6u5xe2zDXptHJyJAAIJ_R0DpQrPL6NRP8lHIWXj979IPSgY9eNM"/>
-          <div>
-            <p className="font-label-md text-label-md font-bold text-primary">Admin</p>
-            <p className="text-[10px] uppercase text-on-surface-variant tracking-wider">Superuser</p>
-          </div>
+
+      <div className="mb-5 rounded-lg border border-[#315456] bg-[#1c3d40] p-3">
+        <div className="mb-1 flex items-center gap-2">
+          <span className="h-2 w-2 rounded-full bg-[#b7df72]" />
+          <span className="text-[11px] font-semibold text-[#e1ece8]">Terminal de administración</span>
+        </div>
+        <p className="pl-4 text-[10px] text-[#9eb4af]">Gestión local del ciber</p>
+      </div>
+
+      <div className="flex items-center gap-3 border-t border-[#315456] px-2 pt-4">
+        <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#d9e7df] text-xs font-bold text-[#173438]">AD</div>
+        <div>
+          <p className="text-[12px] font-semibold text-white">Administrador</p>
+          <p className="text-[10px] uppercase tracking-wider text-[#9eb4af]">Supervisor</p>
         </div>
       </div>
     </aside>

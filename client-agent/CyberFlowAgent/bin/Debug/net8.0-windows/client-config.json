@@ -1,0 +1,5 @@
+{
+  "clientId": "PC-01",
+  "serverUrl": "http://192.168.88.254:5000/",
+  "adminUrl": "http://192.168.88.254:5173/dashboard"
+}

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi" xmlns:util="http://schemas.microsoft.com/wix/UtilExtension">
+  <Fragment>
+	<DirectoryRef Id="INSTALLFOLDER">
+	  <!-- Main executable and configuration file -->
+		<Component Id="CyberFlowAgentExe" Guid="{A1B2C3D4-E5F6-4711-9A2B-3C4D5E6F7A80}">
+		<File Source="..\CyberFlowAgent\bin\Release\net8.0-windows\publish\CyberFlowAgent.exe" KeyPath="yes" />
+		<CreateFolder />
+		<!-- Firewall exception removed: WiX Util extension raised build errors in this environment.
+			 Use the included PowerShell helper script (Add-FirewallRule.ps1) after installation to add the necessary rules.
+		 -->
+	  </Component>
+	  <Component Id="ClientConfig" Guid="{B1C2D3E4-F5A6-4822-9B2C-3D4E5F6A7B81}">
+		<File Source="..\CyberFlowAgent\client-config.json" KeyPath="yes" />
+	  </Component>
+	</DirectoryRef>
+  </Fragment>
+</Wix>

@@ -25,6 +25,7 @@ dist-ssr
 
 # Local server data
 server/db.json
+client-agent/Installer/Output/
 
 # .NET / Visual Studio build artifacts
 **/bin/

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+  <Bundle Name="CyberFlowAgent" Version="1.0.0.0" Manufacturer="TuEmpresa" UpgradeCode="6f9619ff-8b86-d011-b42d-00cf4fc964ff">
+	<BootstrapperApplicationRef Id="WixStandardBootstrapperApplication.RtfLicense" />
+	<Chain>
+		<!-- Ajusta la ruta SourceFile si tu MSI queda en otra carpeta -->
+	  <!-- El MSI en este repo se encuentra en ../CyberFlowAgent.msi -->
+	  <MsiPackage SourceFile="..\CyberFlowAgent.msi" DisplayName="CyberFlowAgent" Vital="yes" />
+	</Chain>
+  </Bundle>
+</Wix>

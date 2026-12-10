@@ -69,7 +69,9 @@ export default function DashboardPage() {
 
   // Contadores dinámicos
   const equiposOcupados = equipos.filter(eq => eq.estado === 'Ocupado').length;
-  const porcentajeOcupacion = ((equiposOcupados / 5) * 100).toFixed(0);
+  const equiposDisponibles = equipos.filter((eq) => eq.estado === 'Disponible').length;
+  const equiposMantenimiento = equipos.filter((eq) => eq.estado === 'Mantenimiento').length;
+  const porcentajeOcupacion = equipos.length ? ((equiposOcupados / equipos.length) * 100).toFixed(0) : '0';
 
   // Manejar inicio de sesión
   const handleAbrirIniciar = (id) => {
@@ -102,30 +104,35 @@ export default function DashboardPage() {
 
   return (
     <>
-      {/* Quick Stats Section */}
-      <section className="mb-3xl grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-gutter">
-        <div className="bg-surface-container-lowest border border-outline-variant p-lg rounded-xl shadow-sm">
-          <p className="font-label-md text-label-md text-on-surface-variant mb-xs">Daily Revenue</p>
-          <p className="font-metrics-lg text-metrics-lg text-primary">${dailyRevenue.toFixed(2)}</p>
-          <div className="flex items-center gap-xs mt-sm text-emerald-600 font-label-sm text-label-sm">
-            <span className="material-symbols-outlined text-sm" data-icon="trending_up">trending_up</span>
-            <span>12% vs ayer</span>
-          </div>
+      <section className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <p className="mb-1 text-[10px] font-bold uppercase tracking-[0.18em] text-primary">Centro de operaciones</p>
+          <h1 className="text-2xl font-bold tracking-tight text-on-surface md:text-[28px]">Resumen del día</h1>
+          <p className="mt-1 text-[13px] text-on-surface-variant">Actividad y estado actual de tus estaciones.</p>
         </div>
-        <div className="bg-surface-container-lowest border border-outline-variant p-lg rounded-xl shadow-sm">
-          <p className="font-label-md text-label-md text-on-surface-variant mb-xs">Active Users</p>
-          <p className="font-metrics-lg text-metrics-lg text-primary">{equiposOcupados.toString().padStart(2, '0')}</p>
-          <p className="mt-sm font-label-sm text-label-sm text-on-surface-variant">{porcentajeOcupacion}% Ocupación</p>
+        <p className="text-xs font-medium capitalize text-on-surface-variant">{new Date().toLocaleDateString('es-EC', { weekday: 'long', day: 'numeric', month: 'long' })}</p>
+      </section>
+
+      <section className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="rounded-xl bg-[#173f42] p-5 text-white">
+          <div className="mb-4 flex items-center justify-between"><p className="text-[12px] font-medium text-[#c0d7d0]">Ingresos de hoy</p><span className="material-symbols-outlined text-[#c5e987]" data-icon="payments">payments</span></div>
+          <p className="text-[30px] font-semibold tracking-tight tabular-nums">${dailyRevenue.toFixed(2)}</p>
+          <p className="mt-1 text-[11px] text-[#c0d7d0]">Total registrado en caja</p>
         </div>
-        <div className="bg-surface-container-lowest border border-outline-variant p-lg rounded-xl shadow-sm">
-          <p className="font-label-md text-label-md text-on-surface-variant mb-xs">Session Average</p>
-          <p className="font-metrics-lg text-metrics-lg text-primary">01:45h</p>
-          <p className="mt-sm font-label-sm text-label-sm text-on-surface-variant">+15m que el promedio</p>
+        <div className="rounded-xl border border-outline-variant bg-white p-5">
+          <div className="mb-4 flex items-center justify-between"><p className="text-[12px] font-medium text-on-surface-variant">Sesiones activas</p><span className="material-symbols-outlined text-primary" data-icon="groups">groups</span></div>
+          <p className="text-[30px] font-semibold tracking-tight text-on-surface tabular-nums">{equiposOcupados.toString().padStart(2, '0')}</p>
+          <p className="mt-1 text-[11px] text-on-surface-variant">{porcentajeOcupacion}% de ocupación</p>
         </div>
-        <div className="bg-surface-container-lowest border border-outline-variant p-lg rounded-xl shadow-sm">
-          <p className="font-label-md text-label-md text-on-surface-variant mb-xs">Print Queue</p>
-          <p className="font-metrics-lg text-metrics-lg text-primary">0</p>
-          <p className="mt-sm font-label-sm text-label-sm text-emerald-600">Sistema Listo</p>
+        <div className="rounded-xl border border-outline-variant bg-white p-5">
+          <div className="mb-4 flex items-center justify-between"><p className="text-[12px] font-medium text-on-surface-variant">Estaciones disponibles</p><span className="material-symbols-outlined text-[#6b913f]" data-icon="desktop_windows">desktop_windows</span></div>
+          <p className="text-[30px] font-semibold tracking-tight text-on-surface tabular-nums">{equiposDisponibles.toString().padStart(2, '0')}</p>
+          <p className="mt-1 text-[11px] text-on-surface-variant">listas para iniciar sesión</p>
+        </div>
+        <div className="rounded-xl border border-outline-variant bg-white p-5">
+          <div className="mb-4 flex items-center justify-between"><p className="text-[12px] font-medium text-on-surface-variant">En mantenimiento</p><span className="material-symbols-outlined text-[#b86a2d]" data-icon="build">build</span></div>
+          <p className="text-[30px] font-semibold tracking-tight text-on-surface tabular-nums">{equiposMantenimiento.toString().padStart(2, '0')}</p>
+          <p className="mt-1 text-[11px] text-on-surface-variant">de {equipos.length} estaciones registradas</p>
         </div>
       </section>
 
@@ -151,14 +158,14 @@ export default function DashboardPage() {
           // Renderizar tarjetas basadas en el estado
           if (eq.estado === 'Disponible') {
             return (
-              <div key={eq.id} className="group bg-surface-container-lowest border border-outline-variant rounded-xl p-lg hover:shadow-md transition-all flex flex-col justify-between min-h-[220px]">
+              <div key={eq.id} className="group flex min-h-[220px] flex-col justify-between rounded-xl border border-outline-variant border-t-[3px] border-t-[#72a99c] bg-white p-5 transition-colors hover:bg-[#fbfdfb]">
                 <div>
                   <div className="flex justify-between items-start mb-md">
                     <div className="flex items-center gap-xs">
                       <h3 className="font-headline-md text-headline-md text-primary">{eq.nombre}</h3>
                       <div className={`w-2 h-2 rounded-full ${eq.conectado ? 'bg-emerald-500 animate-pulse' : 'bg-red-400'}`} title={eq.conectado ? "Agente En línea" : "Agente Desconectado"}></div>
                     </div>
-                    <span className="bg-emerald-100 text-emerald-700 px-sm py-1 rounded-full font-label-sm text-label-sm">Available</span>
+                    <span className="rounded-full bg-[#e8f2df] px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-[#58783b]">Disponible</span>
                   </div>
                   <div className="h-1 bg-surface-container-high rounded-full mb-lg"></div>
                   <div className="flex flex-col gap-sm">
@@ -183,15 +190,15 @@ export default function DashboardPage() {
           if (eq.estado === 'Ocupado') {
             const estaPausado = !eq.tiempoInicio;
             return (
-              <div key={eq.id} className="group bg-surface-container-lowest border-2 border-primary-container rounded-xl p-lg shadow-sm flex flex-col justify-between min-h-[220px]">
+              <div key={eq.id} className="group flex min-h-[220px] flex-col justify-between rounded-xl border border-outline-variant border-t-[3px] border-t-[#d69b48] bg-white p-5">
                 <div>
                   <div className="flex justify-between items-start mb-md">
                     <div className="flex items-center gap-xs">
                       <h3 className="font-headline-md text-headline-md text-primary">{eq.nombre}</h3>
                       <div className={`w-2 h-2 rounded-full ${eq.conectado ? 'bg-emerald-500 animate-pulse' : 'bg-red-400'}`} title={eq.conectado ? "Agente En línea" : "Agente Desconectado"}></div>
                     </div>
-                    <span className={`px-sm py-1 rounded-full font-label-sm text-label-sm ${estaPausado ? 'bg-amber-100 text-amber-800' : 'bg-blue-100 text-blue-700'}`}>
-                      {estaPausado ? 'Pausado' : 'Occupied'}
+                    <span className={`px-sm py-1 rounded-full font-label-sm text-label-sm ${estaPausado ? 'bg-[#fff0d8] text-[#8a5a15]' : 'bg-[#e3f0ed] text-[#21645f]'}`}>
+                      {estaPausado ? 'Pausado' : 'En uso'}
                     </span>
                   </div>
                   <div className="mb-lg">
@@ -199,7 +206,7 @@ export default function DashboardPage() {
                       Cliente: <span className="font-bold text-primary">{eq.cliente}</span>
                     </p>
                     <p className="font-metrics-lg text-metrics-lg text-primary tabular-nums">{formatTime(segundos)}</p>
-                    {restante !== null && <p className={`font-label-sm font-semibold ${restante === 0 ? 'text-red-600' : 'text-indigo-700'}`}>{restante === 0 ? 'Tiempo agotado' : `Restante: ${formatTime(restante)}`}</p>}
+                    {restante !== null && <p className={`font-label-sm font-semibold ${restante === 0 ? 'text-error' : 'text-primary'}`}>{restante === 0 ? 'Tiempo agotado' : `Restante: ${formatTime(restante)}`}</p>}
                   </div>
                 </div>
                 <div className="flex justify-between items-end mt-4">
@@ -211,7 +218,7 @@ export default function DashboardPage() {
                     {estaPausado ? (
                       <button 
                         onClick={() => reanudarSesion(eq.id)}
-                        className="p-sm bg-emerald-500 text-white rounded-lg hover:bg-emerald-600 transition-colors"
+                        className="p-sm bg-[#6b913f] text-white rounded-lg hover:bg-[#58783b] transition-colors"
                         title="Reanudar"
                       >
                         <span className="material-symbols-outlined" data-icon="play_arrow">play_arrow</span>
@@ -240,14 +247,14 @@ export default function DashboardPage() {
 
           if (eq.estado === 'Mantenimiento') {
             return (
-              <div key={eq.id} className="group bg-surface-container-low border border-outline-variant opacity-70 rounded-xl p-lg cursor-not-allowed flex flex-col justify-between min-h-[220px]">
+              <div key={eq.id} className="group bg-[#f1f3f1] border border-outline-variant rounded-xl p-5 flex flex-col justify-between min-h-[220px]">
                 <div>
                   <div className="flex justify-between items-start mb-md">
                     <div className="flex items-center gap-xs">
                       <h3 className="font-headline-md text-headline-md text-on-surface-variant">{eq.nombre}</h3>
                       <div className={`w-2 h-2 rounded-full ${eq.conectado ? 'bg-emerald-500 animate-pulse' : 'bg-red-400'}`} title={eq.conectado ? "Agente En línea" : "Agente Desconectado"}></div>
                     </div>
-                    <span className="bg-red-100 text-red-700 px-sm py-1 rounded-full font-label-sm text-label-sm">Disabled</span>
+                    <span className="rounded-full bg-[#f8e8e5] px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-[#a1483f]">Mantenimiento</span>
                   </div>
                   <div className="h-1 bg-outline-variant rounded-full mb-lg"></div>
                   <div className="flex flex-col gap-sm">
@@ -267,11 +274,11 @@ export default function DashboardPage() {
         })}
 
         {/* Printer Station */}
-        <div className="group bg-surface-container-lowest border border-outline-variant rounded-xl p-lg hover:shadow-md transition-all flex flex-col justify-between min-h-[220px]">
+        <div className="group flex min-h-[220px] flex-col justify-between rounded-xl border border-outline-variant border-t-[3px] border-t-[#72a99c] bg-white p-5 transition-colors hover:bg-[#fbfdfb]">
           <div>
             <div className="flex justify-between items-start mb-md">
-              <h3 className="font-headline-md text-headline-md text-primary">Printer</h3>
-              <span className="bg-emerald-100 text-emerald-700 px-sm py-1 rounded-full font-label-sm text-label-sm">Ready</span>
+              <h3 className="font-headline-md text-headline-md text-primary">Impresora</h3>
+              <span className="rounded-full bg-[#e8f2df] px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-[#58783b]">Lista</span>
             </div>
             <div className="flex items-center gap-lg mb-lg">
               <div className="w-16 h-16 bg-surface-container flex items-center justify-center rounded-lg">

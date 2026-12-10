@@ -1,0 +1,31 @@
+<Window x:Class="CyberFlowAgent.SetupDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Configurar equipo" Height="380" Width="500"
+        WindowStartupLocation="CenterScreen" ResizeMode="NoResize"
+        Background="#F4F7F5" FontFamily="Segoe UI">
+    <Grid Margin="24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <TextBlock Text="Conectar este equipo" FontSize="20" FontWeight="SemiBold" Foreground="#173438"/>
+        <TextBlock Grid.Row="1" Text="Indica la dirección del servidor y el ID registrado en el administrador." TextWrapping="Wrap" Foreground="#596A68" Margin="0,6,0,18"/>
+
+        <StackPanel Grid.Row="2">
+            <TextBlock Text="DIRECCIÓN DEL SERVIDOR" FontSize="11" FontWeight="Bold" Foreground="#596A68" Margin="0,0,0,5"/>
+            <TextBox x:Name="ServerUrlBox" Height="34" Padding="8,6" Margin="0,0,0,14"/>
+            <TextBlock Text="ID DE ESTE EQUIPO" FontSize="11" FontWeight="Bold" Foreground="#596A68" Margin="0,0,0,5"/>
+            <TextBox x:Name="PcIdBox" Height="34" Padding="8,6"/>
+        </StackPanel>
+
+        <StackPanel Grid.Row="4" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,18,0,0">
+            <Button Width="96" Height="36" Margin="0,0,8,0" Click="OnCancelClick">Cancelar</Button>
+            <Button Width="110" Height="36" Click="OnOkClick" Background="#126B68" Foreground="White" BorderThickness="0">Guardar y conectar</Button>
+        </StackPanel>
+    </Grid>
+</Window>
