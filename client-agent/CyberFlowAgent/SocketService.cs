@@ -2,6 +2,7 @@ using SocketIOClient;
 using System.Globalization;
 using System.Text.Json.Nodes;
 using System.Windows;
+using Application = System.Windows.Application;
 
 namespace CyberFlowAgent;
 
@@ -15,6 +16,13 @@ public sealed class SocketService
 
     public SocketService(AgentConfig config) => _config = config;
 
+    public void ReportMaintenanceUnlock(bool unlocked)
+    {
+        if (_client is null || !IsConnected) return;
+        var eventName = unlocked ? "client:maintenanceUnlock" : "client:maintenanceLock";
+        _ = _client.EmitAsync(eventName);
+    }
+
     public async Task ConnectAsync()
     {
         try
@@ -22,6 +30,7 @@ public sealed class SocketService
             if (!_config.IsValid(out var validationError))
                 throw new InvalidOperationException(validationError);
 
+            var hardware = await Task.Run(HardwareInfo.Collect);
             Logger.LogInfo($"Conectando al servidor {_config.ServerUrl} con ID {_config.ClientId}");
             _client = new SocketIO(new Uri(_config.ServerUrl), new SocketIOOptions
             {
@@ -45,7 +54,16 @@ public sealed class SocketService
 
                 try
                 {
-                    await _client.EmitAsync("client:register", new object[] { new { pcId = _config.ClientId } });
+                    await _client.EmitAsync("client:register", new object[] { new
+                    {
+                        pcId = _config.ClientId,
+                        hostname = hardware.Hostname,
+                        windowsUser = hardware.WindowsUser,
+                        processor = hardware.Processor,
+                        graphics = hardware.Graphics,
+                        memory = hardware.Memory,
+                        specs = hardware.Specs
+                    } });
                 }
                 catch (Exception ex)
                 {
@@ -85,6 +103,7 @@ public sealed class SocketService
                     var elapsed = ReadInt(state, "segundosTranscurridos") ?? 0;
                     var limit = ReadInt(state, "tiempoLimiteSegundos");
                     var paused = ReadBool(state, "pausado");
+                    var maintenanceLockState = ReadString(state, "estadoBloqueoMantenimiento") ?? "normal";
 
                     UpdateUi(() =>
                     {
@@ -94,16 +113,21 @@ public sealed class SocketService
                         if (status == "Ocupado")
                         {
                             window.RestoreSession(clientName, tariffs, elapsed, paused, limit);
-                            if (paused)
-                                LockScreenService.Lock(window.SessionTimeText, window.SessionCostText, clientName, _config.ClientId);
-                            else
-                                LockScreenService.Unlock();
                         }
                         else
                         {
                             window.ClearSession();
-                            LockScreenService.Unlock();
                         }
+
+                        window.SetMaintenanceUnlocked(maintenanceLockState == "desbloqueado");
+                        if (maintenanceLockState == "desbloqueado")
+                            LockScreenService.Unlock();
+                        else if (maintenanceLockState == "bloqueado")
+                            window.LockForMaintenance();
+                        else if (status == "Ocupado" && paused)
+                            LockScreenService.Lock(window.SessionTimeText, window.SessionCostText, clientName, _config.ClientId);
+                        else
+                            LockScreenService.Unlock();
                     });
                 }
                 catch (Exception ex)
@@ -153,6 +177,22 @@ public sealed class SocketService
                     UpdateUi(() => MainWindow.Instance?.EndSession(amount, duration));
                 }
                 catch (Exception ex) { Logger.LogError("Error al procesar session:lock", ex); }
+                return Task.CompletedTask;
+            });
+
+            _client.On("maintenance:unlock", _ =>
+            {
+                UpdateUi(() =>
+                {
+                    MainWindow.Instance?.SetMaintenanceUnlocked(true);
+                    LockScreenService.Unlock();
+                });
+                return Task.CompletedTask;
+            });
+
+            _client.On("maintenance:lock", _ =>
+            {
+                UpdateUi(() => MainWindow.Instance?.LockForMaintenance());
                 return Task.CompletedTask;
             });
 

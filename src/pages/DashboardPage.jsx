@@ -9,6 +9,7 @@ export default function DashboardPage() {
     pausarSesion,
     reanudarSesion,
     terminarSesion,
+    setMaintenanceLockState,
     calcularCosto,
   } = useEquipment();
 
@@ -167,13 +168,16 @@ export default function DashboardPage() {
                     </div>
                     <span className="rounded-full bg-[#e8f2df] px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-[#58783b]">Disponible</span>
                   </div>
+                  <p className="-mt-2 mb-2 truncate text-[11px] text-on-surface-variant" title={eq.nombreWindows || ''}>
+                    {eq.nombreWindows || (eq.conectado ? 'Agente conectado, esperando inventario' : 'Sin inventario del agente')}{eq.usuarioWindows ? ` · ${eq.usuarioWindows}` : ''}
+                  </p>
                   <div className="h-1 bg-surface-container-high rounded-full mb-lg"></div>
                   <div className="flex flex-col gap-sm">
                     <p className="font-label-md text-label-md text-on-surface-variant flex items-center gap-sm">
                       <span className="material-symbols-outlined text-md" data-icon="schedule">schedule</span> {eq.ultimaSesion}
                     </p>
                     <p className="font-label-md text-label-md text-on-surface-variant flex items-center gap-sm">
-                      <span className="material-symbols-outlined text-md" data-icon="memory">memory</span> {eq.specs}
+                      <span className="material-symbols-outlined text-md" data-icon="memory">memory</span> {eq.specs || 'Esperando datos del agente'}
                     </p>
                   </div>
                 </div>
@@ -183,6 +187,23 @@ export default function DashboardPage() {
                 >
                   Iniciar Sesión
                 </button>
+                <div className="mt-sm flex gap-2">
+                  <button
+                    onClick={() => setMaintenanceLockState(eq.id, false)}
+                    disabled={eq.estadoBloqueoMantenimiento === 'bloqueado'}
+                    className="flex-1 rounded-lg border border-outline-variant py-2 text-[10px] font-semibold text-on-surface-variant hover:bg-surface-container-high disabled:opacity-45"
+                  >
+                    <span className="material-symbols-outlined mr-1 align-middle text-sm" data-icon="lock">lock</span>Bloquear
+                  </button>
+                  <button
+                    onClick={() => setMaintenanceLockState(eq.id, true)}
+                    disabled={eq.estadoBloqueoMantenimiento === 'desbloqueado'}
+                    className="flex-1 rounded-lg bg-[#e5f4ef] py-2 text-[10px] font-semibold text-[#087f75] hover:bg-[#d4eee6] disabled:opacity-45"
+                    title="Desbloquear para mantenimiento"
+                  >
+                    <span className="material-symbols-outlined mr-1 align-middle text-sm" data-icon="lock_open">lock_open</span>Desbloquear
+                  </button>
+                </div>
               </div>
             );
           }
@@ -239,6 +260,24 @@ export default function DashboardPage() {
                     >
                       <span className="material-symbols-outlined" data-icon="stop">stop</span>
                     </button>
+                    <button
+                      onClick={() => setMaintenanceLockState(eq.id, false)}
+                      className="p-sm bg-surface-container-high rounded-lg text-primary hover:bg-surface-variant transition-colors"
+                      title="Bloquear PC"
+                      aria-label="Bloquear PC"
+                      disabled={eq.estadoBloqueoMantenimiento === 'bloqueado'}
+                    >
+                      <span className="material-symbols-outlined" data-icon="lock">lock</span>
+                    </button>
+                    <button
+                      onClick={() => setMaintenanceLockState(eq.id, true)}
+                      className="p-sm bg-[#e5f4ef] rounded-lg text-[#087f75] hover:bg-[#d4eee6] transition-colors"
+                      title="Desbloquear para mantenimiento"
+                      aria-label="Desbloquear para mantenimiento"
+                      disabled={eq.estadoBloqueoMantenimiento === 'desbloqueado'}
+                    >
+                      <span className="material-symbols-outlined" data-icon="lock_open">lock_open</span>
+                    </button>
                   </div>
                 </div>
               </div>
@@ -263,9 +302,10 @@ export default function DashboardPage() {
                     </p>
                   </div>
                 </div>
-                <button className="mt-xl w-full py-md border border-outline text-on-surface-variant rounded-lg font-label-md text-label-md" disabled>
-                  No Disponible
-                </button>
+                <div className="mt-xl flex gap-2">
+                  <button onClick={() => setMaintenanceLockState(eq.id, false)} disabled={eq.estadoBloqueoMantenimiento === 'bloqueado'} className="flex-1 rounded-lg border border-outline py-md text-xs font-semibold text-on-surface-variant hover:bg-white disabled:opacity-45">Bloquear</button>
+                  <button onClick={() => setMaintenanceLockState(eq.id, true)} disabled={eq.estadoBloqueoMantenimiento === 'desbloqueado'} className="flex-1 rounded-lg bg-[#e5f4ef] py-md text-xs font-semibold text-[#087f75] hover:bg-[#d4eee6] disabled:opacity-45">Desbloquear</button>
+                </div>
               </div>
             );
           }

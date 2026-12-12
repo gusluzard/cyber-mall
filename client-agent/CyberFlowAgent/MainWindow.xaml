@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:local="clr-namespace:CyberFlowAgent"
         xmlns:conv="clr-namespace:CyberFlowAgent.Converters"
-        Title="CyberFlow Agent" Height="420" Width="560"
+        Title="CyberFlow Agent" Height="300" Width="340"
         WindowStartupLocation="Manual"
         ResizeMode="NoResize"
         WindowStyle="None"
@@ -11,151 +11,86 @@
         Topmost="True"
         ShowInTaskbar="False"
         Background="Transparent"
-        MouseLeftButtonDown="Window_MouseLeftButtonDown"
+        Closing="Window_Closing"
+        Deactivated="Window_Deactivated"
         FontFamily="{StaticResource AppFontFamily}">
-
     <Window.Resources>
+        <local:BooleanToVisibilityConverter x:Key="BoolToVis"/>
         <conv:StatusToBrushConverter x:Key="StatusToBrushConverter"/>
-        <local:BooleanToVisibilityConverter x:Key="BoolToVis" />
-        <Style x:Key="PillStyle" TargetType="Border">
-            <Setter Property="CornerRadius" Value="16"/>
-            <Setter Property="Padding" Value="8,4"/>
-            <Setter Property="HorizontalAlignment" Value="Left"/>
-        </Style>
-        <Storyboard x:Key="Pulse">
-            <DoubleAnimation Storyboard.TargetProperty="Opacity" From="1" To="0.3" Duration="0:0:0.8" AutoReverse="True" RepeatBehavior="Forever"/>
-        </Storyboard>
     </Window.Resources>
+    <Border Background="#111D31" BorderBrush="#263750" BorderThickness="1" CornerRadius="18" Padding="18">
+        <Border.Effect>
+            <DropShadowEffect Color="#000000" BlurRadius="28" ShadowDepth="8" Opacity="0.3"/>
+        </Border.Effect>
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
 
-    <Grid>
-        <DockPanel LastChildFill="True">
-            <!-- Title bar / compact bar -->
-            <Border Background="#0B1220" Height="44" DockPanel.Dock="Top" x:Name="TitleBar" MouseLeftButtonDown="TitleBar_MouseLeftButtonDown" Padding="8">
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="Auto" />
-                    </Grid.ColumnDefinitions>
-
-                    <!-- Left: title or compact info -->
-                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                        <TextBlock Text="CyberFlow" Foreground="#E2E8F0" FontWeight="Bold" Margin="6,0" Visibility="{Binding IsMinimized, Converter={StaticResource BoolToVis}, ConverterParameter=Inverse}"/>
-                        <!-- compact info when minimized -->
-                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Visibility="{Binding IsMinimized, Converter={StaticResource BoolToVis}}">
-                            <TextBlock Text="Tiempo: " Foreground="#E2E8F0" VerticalAlignment="Center" Margin="6,0"/>
-                            <TextBlock Text="{Binding DurationText}" Foreground="#CBD5E1" VerticalAlignment="Center" Margin="4,0"/>
-                            <TextBlock Width="12"/>
-                            <TextBlock Text="Saldo: " Foreground="#E2E8F0" VerticalAlignment="Center" Margin="6,0"/>
-                            <TextBlock Text="{Binding SessionCostText}" Foreground="#7CFC00" VerticalAlignment="Center" Margin="4,0"/>
-                        </StackPanel>
-                    </StackPanel>
-
-                    <!-- Right: buttons -->
-                    <StackPanel Orientation="Horizontal" Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Center">
-                        <Button x:Name="MinimizeBtn" Width="36" Height="28" Margin="4,0" Click="OnMinimizeClick">_
-                        </Button>
-                        <Button x:Name="CloseBtn" Width="36" Height="28" Margin="4,0" Click="OnExitClick">X</Button>
-                    </StackPanel>
-                </Grid>
-            </Border>
-
-            <!-- Main content (collapsible) -->
-                    <Border Width="460" Height="320" HorizontalAlignment="Center" VerticalAlignment="Center"
-                    Background="#0F172A" CornerRadius="12" Padding="20" Visibility="{Binding IsMinimized, Converter={StaticResource BoolToVis}, ConverterParameter=Inverse}">
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="*"/>
-                    </Grid.RowDefinitions>
-
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-                        <TextBlock Text="CyberFlow Agent" FontSize="20" FontWeight="Bold" Foreground="#E2E8F0" VerticalAlignment="Center" Grid.Column="0"/>
-                    </Grid>
-
-                    <StackPanel Grid.Row="1" Margin="0,18,0,0">
-                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,0,10">
-                        <Border Style="{StaticResource PillStyle}" Background="{Binding StatusText, Converter={StaticResource StatusToBrushConverter}}">
-                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                <Ellipse Width="10" Height="10" Fill="#FFFFFF" Opacity="0.9" Margin="0,0,8,0" x:Name="PulseDot"/>
-                                <TextBlock Text="{Binding StatusText}" Foreground="White" FontWeight="SemiBold" VerticalAlignment="Center"/>
-                            </StackPanel>
-                        </Border>
-                    </StackPanel>
-
-                    <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
-                        <TextBlock Text="PC: " Foreground="#E2E8F0" FontWeight="SemiBold"/>
-                        <TextBlock Text="{Binding PcIdText}" Foreground="#CBD5E1"/>
-                        <TextBlock Width="24"/>
-                        <TextBlock Text="Tiempo: " Foreground="#E2E8F0" FontWeight="SemiBold"/>
-                        <TextBlock Text="{Binding DurationText}" Foreground="#CBD5E1"/>
-                    </StackPanel>
-
-                    <!-- Session info panel (visible when there is a session, even if paused) -->
-                    <Border Visibility="{Binding HasSession, Converter={StaticResource BoolToVis}}" Background="#071024" CornerRadius="8" Padding="8" Margin="0,8,0,8">
-                        <StackPanel>
-                            <StackPanel Orientation="Horizontal" Margin="0,4">
-                                <TextBlock Text="Cliente:" Foreground="#E2E8F0" Width="100"/>
-                                <TextBlock Text="{Binding ClientNameText}" Foreground="#CBD5E1"/>
-                            </StackPanel>
-                            <StackPanel Orientation="Horizontal" Margin="0,4">
-                                <TextBlock Text="Tiempo de sesión:" Foreground="#E2E8F0" Width="100"/>
-                                <TextBlock Text="{Binding SessionTimeText}" Foreground="#CBD5E1"/>
-                            </StackPanel>
-                            <StackPanel Orientation="Horizontal" Margin="0,4">
-                                <TextBlock Text="Tiempo restante:" Foreground="#E2E8F0" Width="100"/>
-                                <TextBlock Text="{Binding SessionRemainingText}" Foreground="#C5E987" FontWeight="SemiBold"/>
-                            </StackPanel>
-                            <StackPanel Orientation="Horizontal" Margin="0,4">
-                                <TextBlock Text="Costo actual:" Foreground="#E2E8F0" Width="100"/>
-                                <TextBlock Text="{Binding SessionCostText}" Foreground="#7CFC00" FontWeight="SemiBold"/>
-                            </StackPanel>
-                        </StackPanel>
-                    </Border>
-
-                    <TextBlock Text="{Binding ServerMessageText}" FontStyle="Italic" Foreground="#94A3B8" TextWrapping="Wrap" Margin="0,8,0,18"/>
-
-                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                        <Button Content="Salir" Width="88" Height="34" Click="OnExitClick"
-                                Background="#2563EB" Foreground="White" BorderThickness="0" Cursor="Hand">
-                            <Button.Style>
-                                <Style TargetType="Button">
-                                    <Setter Property="Template">
-                                        <Setter.Value>
-                                            <ControlTemplate TargetType="Button">
-                                                <Border Background="{TemplateBinding Background}" CornerRadius="8">
-                                                    <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" Margin="12,2"/>
-                                                </Border>
-                                            </ControlTemplate>
-                                        </Setter.Value>
-                                    </Setter>
-                                    <Style.Triggers>
-                                        <Trigger Property="IsMouseOver" Value="True">
-                                            <Setter Property="Background" Value="#1D4ED8"/>
-                                        </Trigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </Button.Style>
-                        </Button>
-                    </StackPanel>
+            <Grid Grid.Row="0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <Border Width="36" Height="36" CornerRadius="11" Background="#1EAA9A">
+                    <TextBlock Text="C" FontSize="22" FontWeight="Bold" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                </Border>
+                <StackPanel Grid.Column="1" Margin="10,0,0,0" VerticalAlignment="Center">
+                    <TextBlock Text="CyberFlow Agent" FontSize="15" FontWeight="Bold" Foreground="#F5F8FC"/>
+                    <TextBlock Text="CONTROL DE ESTACIÓN" FontSize="8" FontWeight="SemiBold" Foreground="#8192AA" Margin="0,3,0,0"/>
                 </StackPanel>
+                <Button Grid.Column="2" Content="×" Width="28" Height="28" Click="OnHideClick" Background="Transparent" Foreground="#9AA9BE" BorderThickness="0" FontSize="18" ToolTip="Ocultar"/>
             </Grid>
-        </Border>
-        </DockPanel>
-    </Grid>
 
-    <Window.Triggers>
-        <EventTrigger RoutedEvent="Window.Loaded">
-            <BeginStoryboard>
-                <BeginStoryboard.Storyboard>
-                    <Storyboard>
-                        <DoubleAnimation Storyboard.TargetName="PulseDot" Storyboard.TargetProperty="Opacity" From="1" To="0.3" Duration="0:0:0.8" AutoReverse="True" RepeatBehavior="Forever"/>
-                    </Storyboard>
-                </BeginStoryboard.Storyboard>
-            </BeginStoryboard>
-        </EventTrigger>
-    </Window.Triggers>
+            <Grid Grid.Row="1" Margin="0,18,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <Ellipse Width="8" Height="8" Fill="{Binding StatusText, Converter={StaticResource StatusToBrushConverter}}" Margin="0,0,8,0"/>
+                    <TextBlock Text="{Binding StatusText}" Foreground="#D9E3EF" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                </StackPanel>
+                <TextBlock Grid.Column="1" Text="{Binding PcIdText}" Foreground="#C5D1E0" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center"/>
+            </Grid>
+
+            <Grid Grid.Row="2" Margin="0,16,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="10"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <Border Background="#0C1728" CornerRadius="12" Padding="12,10">
+                    <StackPanel>
+                        <TextBlock Text="{Binding TimeDisplayLabel}" Foreground="#93A4BA" FontSize="10"/>
+                        <TextBlock Text="{Binding TimeDisplayText}" Foreground="#8EE6B6" FontSize="20" FontWeight="Bold" Margin="0,3,0,0"/>
+                    </StackPanel>
+                </Border>
+                <Border Grid.Column="2" Background="#0C1728" CornerRadius="12" Padding="12,10">
+                    <StackPanel>
+                        <TextBlock Text="Saldo" Foreground="#93A4BA" FontSize="10"/>
+                        <TextBlock Text="{Binding SessionCostText}" Foreground="#A7EC52" FontSize="20" FontWeight="Bold" Margin="0,3,0,0"/>
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <TextBlock Grid.Row="3" Text="{Binding ServerMessageText}" Foreground="#93A4BA" FontSize="11" TextWrapping="Wrap" VerticalAlignment="Center" Margin="2,10,2,8"/>
+
+            <Grid Grid.Row="4">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="10"/>
+                    <ColumnDefinition Width="110"/>
+                </Grid.ColumnDefinitions>
+                <Button Content="Desbloquear mantenimiento" Visibility="{Binding IsMaintenanceUnlocked, Converter={StaticResource BoolToVis}, ConverterParameter=Inverse}" Click="OnMaintenanceUnlockClick" Background="#087F75" Foreground="White" BorderThickness="0" FontWeight="SemiBold" Height="38"/>
+                <Button Content="Bloquear" Visibility="{Binding IsMaintenanceUnlocked, Converter={StaticResource BoolToVis}}" Click="OnMaintenanceLockClick" Background="#087F75" Foreground="White" BorderThickness="0" FontWeight="SemiBold" Height="38"/>
+                <Button Grid.Column="2" Content="Salir" Click="OnExitClick" Background="#263750" Foreground="#D8E1EF" BorderThickness="0" FontWeight="SemiBold" Height="38"/>
+            </Grid>
+        </Grid>
+    </Border>
 </Window>

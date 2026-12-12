@@ -1,10 +1,13 @@
 using System.Windows;
+using Application = System.Windows.Application;
+using MessageBox = System.Windows.MessageBox;
 
 namespace CyberFlowAgent;
 
 public partial class App : Application
 {
     private SocketService? _socketService;
+    private TrayIconService? _trayIconService;
     private MainWindow? _mainWindow;
 
     protected override void OnStartup(StartupEventArgs e)
@@ -28,9 +31,9 @@ public partial class App : Application
 
             _mainWindow = new MainWindow(config.ClientId);
             MainWindow = _mainWindow;
-            _mainWindow.Show();
-
             _socketService = new SocketService(config);
+            _mainWindow.MaintenanceUnlockChanged += _socketService.ReportMaintenanceUnlock;
+            _trayIconService = new TrayIconService(_mainWindow);
             _ = _socketService.ConnectAsync();
         }
         catch (Exception ex)
@@ -43,5 +46,11 @@ public partial class App : Application
                 MessageBoxImage.Error);
             Shutdown();
         }
+    }
+
+    protected override void OnExit(ExitEventArgs e)
+    {
+        _trayIconService?.Dispose();
+        base.OnExit(e);
     }
 }

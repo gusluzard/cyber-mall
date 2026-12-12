@@ -168,11 +168,50 @@ function writeDB(data) {
 
 // Ensure all PC statuses start as connected: false on server boot
 const db = readDB();
-db.equipos = db.equipos.map(eq => ({ ...eq, conectado: false, tiempoInicio: null }));
+const sampleSpecs = new Set([
+  'Ryzen 7 / RTX 3060',
+  'Ryzen 5 / 8GB RAM / Office',
+  'RTX 3070 / 32GB RAM / 240Hz'
+]);
+db.equipos = db.equipos.map(eq => {
+  const wasSampleData = sampleSpecs.has(eq.specs);
+  return {
+    ...eq,
+    ...(wasSampleData ? {
+      specs: 'Sin datos del agente',
+      nombreWindows: '',
+      usuarioWindows: '',
+      procesador: '',
+      grafica: '',
+      memoria: ''
+    } : {}),
+    conectado: false,
+    tiempoInicio: null,
+    estadoBloqueoMantenimiento: 'normal'
+  };
+});
 writeDB(db);
 
 // Map of PC ID -> Socket ID
 const connectedClients = new Map();
+
+function setMaintenanceLockState(id, state, notifyAgent = true) {
+  const currentDB = readDB();
+  const exists = currentDB.equipos.some(eq => eq.id === id);
+  if (!exists) return;
+
+  currentDB.equipos = currentDB.equipos.map(eq =>
+    eq.id === id ? { ...eq, estadoBloqueoMantenimiento: state } : eq
+  );
+  writeDB(currentDB);
+  io.emit('state:update', currentDB);
+
+  if (!notifyAgent) return;
+  const clientSocketId = connectedClients.get(id);
+  if (clientSocketId) {
+    io.to(clientSocketId).emit(state === 'desbloqueado' ? 'maintenance:unlock' : 'maintenance:lock');
+  }
+}
 
 io.on('connection', (socket) => {
   console.log(`Nueva conexión establecida: ${socket.id}`);
@@ -184,7 +223,7 @@ io.on('connection', (socket) => {
 
   // Client PC Registration (Agent)
   socket.on('client:register', (data) => {
-    const { pcId } = data;
+    const { pcId } = data || {};
     if (!pcId) {
       socket.emit('client:error', { message: 'Falta el ID de este equipo.' });
       return;
@@ -204,8 +243,26 @@ io.on('connection', (socket) => {
       io.sockets.sockets.get(previousSocketId)?.disconnect(true);
     }
 
+    const inventory = {
+      nombreWindows: String(data.hostname || '').trim().slice(0, 100),
+      usuarioWindows: String(data.windowsUser || '').trim().slice(0, 100),
+      procesador: String(data.processor || '').trim().slice(0, 150),
+      grafica: String(data.graphics || '').trim().slice(0, 200),
+      memoria: String(data.memory || '').trim().slice(0, 40),
+      specs: String(data.specs || '').trim().slice(0, 400)
+    };
     currentDB.equipos = currentDB.equipos.map(eq =>
-      eq.id === equipo.id ? { ...eq, conectado: true } : eq
+      eq.id === equipo.id ? {
+        ...eq,
+        conectado: true,
+        nombreWindows: inventory.nombreWindows,
+        usuarioWindows: inventory.usuarioWindows,
+        procesador: inventory.procesador,
+        grafica: inventory.grafica,
+        memoria: inventory.memoria,
+        specs: inventory.specs || 'Agente conectado; esperando inventario',
+        ultimaConexion: new Date().toISOString()
+      } : eq
     );
     writeDB(currentDB);
     io.emit('state:update', currentDB);
@@ -222,7 +279,8 @@ io.on('connection', (socket) => {
       tarifas: currentDB.tarifasConfig,
       segundosTranscurridos: transcurridos,
       tiempoLimiteSegundos: equipoActual?.tiempoLimiteSegundos ?? null,
-      pausado: equipoActual?.estado === 'Ocupado' && !tiempoInicio
+      pausado: equipoActual?.estado === 'Ocupado' && !tiempoInicio,
+      estadoBloqueoMantenimiento: equipoActual?.estadoBloqueoMantenimiento || 'normal'
     });
     console.log(`Equipo registrado: ${equipo.id} en socket ${socket.id}`);
   });
@@ -241,7 +299,8 @@ io.on('connection', (socket) => {
           tiempoAcumulado: 0,
           tiempoLimiteSegundos: Number.isFinite(minutosValidos) && minutosValidos > 0 ? Math.round(minutosValidos * 60) : null,
           sesionId: Date.now(),
-          cliente: cliente || 'Invitado'
+          cliente: cliente || 'Invitado',
+          estadoBloqueoMantenimiento: 'normal'
         };
       }
       return eq;
@@ -269,7 +328,8 @@ io.on('connection', (socket) => {
         return {
           ...eq,
           tiempoInicio: null,
-          tiempoAcumulado: segundos
+          tiempoAcumulado: segundos,
+          estadoBloqueoMantenimiento: 'normal'
         };
       }
       return eq;
@@ -292,7 +352,8 @@ io.on('connection', (socket) => {
       if (eq.id === id && eq.estado === 'Ocupado') {
         return {
           ...eq,
-          tiempoInicio: Date.now()
+          tiempoInicio: Date.now(),
+          estadoBloqueoMantenimiento: 'normal'
         };
       }
       return eq;
@@ -305,6 +366,23 @@ io.on('connection', (socket) => {
     if (clientSocketId) {
       io.to(clientSocketId).emit('session:resume');
     }
+  });
+
+  // Maintenance lock controls are independent from session pause/resume.
+  socket.on('admin:maintenanceLock', ({ id } = {}) => {
+    if (id) setMaintenanceLockState(id, 'bloqueado');
+  });
+
+  socket.on('admin:maintenanceUnlock', ({ id } = {}) => {
+    if (id) setMaintenanceLockState(id, 'desbloqueado');
+  });
+
+  socket.on('client:maintenanceLock', () => {
+    if (socket.pcId) setMaintenanceLockState(socket.pcId, 'bloqueado', false);
+  });
+
+  socket.on('client:maintenanceUnlock', () => {
+    if (socket.pcId) setMaintenanceLockState(socket.pcId, 'desbloqueado', false);
   });
 
   // ADMIN ACTION: Terminate Session (Collect)
@@ -322,6 +400,7 @@ io.on('connection', (socket) => {
           tiempoInicio: null,
           tiempoAcumulado: 0,
           tiempoLimiteSegundos: null,
+          estadoBloqueoMantenimiento: 'normal',
           sesionId: null,
           cliente: '',
           ultimaSesion: 'Hace un momento'

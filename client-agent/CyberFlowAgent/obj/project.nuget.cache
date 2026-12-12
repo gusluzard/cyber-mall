@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "dgSpecHash": "KQ6MXda7ewk=",
+  "dgSpecHash": "QS3Y2ZcsZkI=",
   "success": true,
   "projectFilePath": "C:\\Users\\Admin\\Documents\\Pruebas-GUS\\ciber-mall\\client-agent\\CyberFlowAgent\\CyberFlowAgent.csproj",
   "expectedPackageFiles": [
@@ -14,13 +14,25 @@
     "C:\\Users\\Admin\\.nuget\\packages\\socketioclient\\4.0.3\\socketioclient.4.0.3.nupkg.sha512",
     "C:\\Users\\Admin\\.nuget\\packages\\socketioclient.common\\4.0.0\\socketioclient.common.4.0.0.nupkg.sha512",
     "C:\\Users\\Admin\\.nuget\\packages\\socketioclient.serializer\\4.0.0.1\\socketioclient.serializer.4.0.0.1.nupkg.sha512",
+    "C:\\Users\\Admin\\.nuget\\packages\\system.codedom\\8.0.0\\system.codedom.8.0.0.nupkg.sha512",
     "C:\\Users\\Admin\\.nuget\\packages\\system.diagnostics.diagnosticsource\\10.0.3\\system.diagnostics.diagnosticsource.10.0.3.nupkg.sha512",
     "C:\\Users\\Admin\\.nuget\\packages\\system.io.pipelines\\10.0.3\\system.io.pipelines.10.0.3.nupkg.sha512",
+    "C:\\Users\\Admin\\.nuget\\packages\\system.management\\8.0.0\\system.management.8.0.0.nupkg.sha512",
     "C:\\Users\\Admin\\.nuget\\packages\\system.text.encodings.web\\10.0.3\\system.text.encodings.web.10.0.3.nupkg.sha512",
     "C:\\Users\\Admin\\.nuget\\packages\\system.text.json\\10.0.3\\system.text.json.10.0.3.nupkg.sha512",
     "C:\\Users\\Admin\\.nuget\\packages\\microsoft.netcore.app.runtime.win-x64\\8.0.27\\microsoft.netcore.app.runtime.win-x64.8.0.27.nupkg.sha512",
     "C:\\Users\\Admin\\.nuget\\packages\\microsoft.windowsdesktop.app.runtime.win-x64\\8.0.27\\microsoft.windowsdesktop.app.runtime.win-x64.8.0.27.nupkg.sha512",
     "C:\\Users\\Admin\\.nuget\\packages\\microsoft.aspnetcore.app.runtime.win-x64\\8.0.27\\microsoft.aspnetcore.app.runtime.win-x64.8.0.27.nupkg.sha512"
   ],
-  "logs": []
+  "logs": [
+    {
+      "code": "NU1900",
+      "level": "Warning",
+      "message": "Error occurred while getting package vulnerability data: Unable to load the service index for source https://api.nuget.org/v3/index.json.",
+      "projectPath": "C:\\Users\\Admin\\Documents\\Pruebas-GUS\\ciber-mall\\client-agent\\CyberFlowAgent\\CyberFlowAgent.csproj",
+      "warningLevel": 1,
+      "filePath": "C:\\Users\\Admin\\Documents\\Pruebas-GUS\\ciber-mall\\client-agent\\CyberFlowAgent\\CyberFlowAgent.csproj",
+      "targetGraphs": []
+    }
+  ]
 }

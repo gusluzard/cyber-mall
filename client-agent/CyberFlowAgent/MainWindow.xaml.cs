@@ -2,8 +2,8 @@ using System.ComponentModel;
 using System.Globalization;
 using System.Media;
 using System.Windows;
-using System.Windows.Input;
 using System.Windows.Threading;
+using Application = System.Windows.Application;
 
 namespace CyberFlowAgent;
 
@@ -17,7 +17,9 @@ public partial class MainWindow : Window, INotifyPropertyChanged
     private int _accumulatedSessionSeconds;
     private int? _timeLimitSeconds;
     private bool _expirationNotified;
-    private bool _isMinimized;
+    private bool _isMaintenanceUnlocked;
+    private bool _authorizedShutdown;
+    private bool _exitPromptOpen;
     private TarifasConfig _tarifas = new();
 
     private string _statusText = "Desconectado";
@@ -27,7 +29,13 @@ public partial class MainWindow : Window, INotifyPropertyChanged
     public string PcIdText { get => _pcIdText; set { _pcIdText = value; OnPropertyChanged(nameof(PcIdText)); } }
 
     private string _durationText = "00:00:00";
-    public string DurationText { get => _durationText; set { _durationText = value; OnPropertyChanged(nameof(DurationText)); } }
+    public string DurationText { get => _durationText; set { _durationText = value; OnPropertyChanged(nameof(DurationText)); OnPropertyChanged(nameof(TimeDisplayText)); } }
+    public string TimeDisplayLabel => HasSession
+        ? (_timeLimitSeconds is null ? "Sesión: " : "Restante: ")
+        : "Conectado: ";
+    public string TimeDisplayText => HasSession
+        ? (_timeLimitSeconds is null ? SessionTimeText : SessionRemainingText)
+        : DurationText;
 
     private string _serverMessageText = "Esperando conexión con el servidor…";
     public string ServerMessageText { get => _serverMessageText; set { _serverMessageText = value; OnPropertyChanged(nameof(ServerMessageText)); } }
@@ -36,25 +44,27 @@ public partial class MainWindow : Window, INotifyPropertyChanged
     public string ClientNameText { get => _clientNameText; set { _clientNameText = value; OnPropertyChanged(nameof(ClientNameText)); } }
 
     private string _sessionTimeText = "00:00:00";
-    public string SessionTimeText { get => _sessionTimeText; set { _sessionTimeText = value; OnPropertyChanged(nameof(SessionTimeText)); } }
+    public string SessionTimeText { get => _sessionTimeText; set { _sessionTimeText = value; OnPropertyChanged(nameof(SessionTimeText)); if (_timeLimitSeconds is null) OnPropertyChanged(nameof(TimeDisplayText)); } }
 
     private string _sessionCostText = "$0.00";
     public string SessionCostText { get => _sessionCostText; set { _sessionCostText = value; OnPropertyChanged(nameof(SessionCostText)); } }
 
     private string _sessionRemainingText = "Sin límite";
-    public string SessionRemainingText { get => _sessionRemainingText; set { _sessionRemainingText = value; OnPropertyChanged(nameof(SessionRemainingText)); } }
+    public string SessionRemainingText { get => _sessionRemainingText; set { _sessionRemainingText = value; OnPropertyChanged(nameof(SessionRemainingText)); if (_timeLimitSeconds is not null) OnPropertyChanged(nameof(TimeDisplayText)); } }
 
     private bool _isInSession;
     public bool IsInSession { get => _isInSession; set { _isInSession = value; OnPropertyChanged(nameof(IsInSession)); } }
 
     private bool _hasSession;
-    public bool HasSession { get => _hasSession; set { _hasSession = value; OnPropertyChanged(nameof(HasSession)); } }
+    public bool HasSession { get => _hasSession; set { _hasSession = value; OnPropertyChanged(nameof(HasSession)); OnPropertyChanged(nameof(TimeDisplayLabel)); OnPropertyChanged(nameof(TimeDisplayText)); } }
 
-    public bool IsMinimized
+    public bool IsMaintenanceUnlocked
     {
-        get => _isMinimized;
-        set { _isMinimized = value; OnPropertyChanged(nameof(IsMinimized)); }
+        get => _isMaintenanceUnlocked;
+        private set { _isMaintenanceUnlocked = value; OnPropertyChanged(nameof(IsMaintenanceUnlocked)); }
     }
+
+    public event Action<bool>? MaintenanceUnlockChanged;
 
     public event PropertyChangedEventHandler? PropertyChanged;
 
@@ -70,42 +80,22 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         _timer.Start();
     }
 
-    private void OnMinimizeClick(object sender, RoutedEventArgs e)
+    public void ShowTrayPopup()
     {
-        IsMinimized = !IsMinimized;
-        Height = IsMinimized ? 60 : 420;
-    }
-
-    private void TitleBar_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
-    {
-        if (e.ClickCount == 2)
-        {
-            OnMinimizeClick(sender, e);
-            return;
-        }
-
-        if (e.ButtonState == MouseButtonState.Pressed)
-        {
-            try { DragMove(); } catch (InvalidOperationException) { }
-        }
-    }
-
-    protected override void OnSourceInitialized(EventArgs e)
-    {
-        base.OnSourceInitialized(e);
-        const int margin = 16;
         var workArea = SystemParameters.WorkArea;
-        Left = workArea.Right - Width - margin;
-        Top = workArea.Top + margin;
+        Left = workArea.Right - Width - 8;
+        Top = workArea.Bottom - Height - 8;
+        if (!IsVisible) Show();
+        Activate();
     }
 
-    private void Window_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+    public void ToggleTrayPopup()
     {
-        if (e.ButtonState == MouseButtonState.Pressed)
-        {
-            try { DragMove(); } catch (InvalidOperationException) { }
-        }
+        if (IsVisible) Hide();
+        else ShowTrayPopup();
     }
+
+    private void OnHideClick(object sender, RoutedEventArgs e) => Hide();
 
     private void OnTimerTick(object? sender, EventArgs e)
     {
@@ -127,6 +117,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
 
     public void StartSession(string clientName, TarifasConfig tarifas, int? timeLimitSeconds)
     {
+        SetMaintenanceUnlocked(false);
         ClientNameText = string.IsNullOrWhiteSpace(clientName) ? "Invitado" : clientName;
         _tarifas = tarifas ?? new TarifasConfig();
         _accumulatedSessionSeconds = 0;
@@ -156,6 +147,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
     public void PauseSession()
     {
         if (!IsInSession) return;
+        SetMaintenanceUnlocked(false);
         _accumulatedSessionSeconds = GetCurrentSessionSeconds();
         _sessionStartUtc = null;
         IsInSession = false;
@@ -167,6 +159,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
     public void ResumeSession()
     {
         if (!HasSession || IsInSession) return;
+        SetMaintenanceUnlocked(false);
         _sessionStartUtc = DateTime.UtcNow;
         IsInSession = true;
         ServerMessageText = "Sesión activa";
@@ -176,6 +169,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
 
     public void ClearSession()
     {
+        SetMaintenanceUnlocked(false);
         IsInSession = false;
         HasSession = false;
         _sessionStartUtc = null;
@@ -190,6 +184,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
 
     public void EndSession(string amount, string duration)
     {
+        SetMaintenanceUnlocked(false);
         IsInSession = false;
         HasSession = false;
         _sessionStartUtc = null;
@@ -212,6 +207,34 @@ public partial class MainWindow : Window, INotifyPropertyChanged
     }
 
     public void SetServerMessage(string message) => ServerMessageText = message;
+
+    public void SetMaintenanceUnlocked(bool unlocked, bool reportToServer = false)
+    {
+        IsMaintenanceUnlocked = unlocked;
+        if (reportToServer) MaintenanceUnlockChanged?.Invoke(unlocked);
+    }
+
+    public void LockForMaintenance(bool reportToServer = false)
+    {
+        SetMaintenanceUnlocked(false, reportToServer);
+        LockScreenService.LockForMaintenance(
+            HasSession ? SessionTimeText : null,
+            HasSession ? SessionCostText : null,
+            HasSession ? ClientNameText : null,
+            PcIdText);
+    }
+
+    private void OnMaintenanceLockClick(object sender, RoutedEventArgs e) => LockForMaintenance(reportToServer: true);
+
+    private void OnMaintenanceUnlockClick(object sender, RoutedEventArgs e)
+    {
+        var dialog = new UnlockWindow { Owner = this };
+        if (dialog.ShowDialog() == true)
+        {
+            SetMaintenanceUnlocked(true, reportToServer: true);
+            LockScreenService.Unlock();
+        }
+    }
 
     private int GetCurrentSessionSeconds()
     {
@@ -265,8 +288,49 @@ public partial class MainWindow : Window, INotifyPropertyChanged
 
     private void OnExitClick(object sender, RoutedEventArgs e)
     {
-        var confirm = new ExitConfirmationWindow { Owner = this };
-        if (confirm.ShowDialog() == true) Application.Current.Shutdown();
+        RequestAuthenticatedExit();
+    }
+
+    private void Window_Closing(object? sender, CancelEventArgs e)
+    {
+        if (_authorizedShutdown) return;
+        e.Cancel = true;
+        Hide();
+    }
+
+    private void Window_Deactivated(object? sender, EventArgs e)
+    {
+        Dispatcher.BeginInvoke(new Action(() =>
+        {
+            if (!IsVisible) return;
+            var dialogOpen = Application.Current.Windows
+                .OfType<Window>()
+                .Any(window => window != this && window.IsVisible && window.Owner == this);
+            if (!dialogOpen) Hide();
+        }));
+    }
+
+    public void RequestAuthenticatedExit()
+    {
+        if (_exitPromptOpen) return;
+        _exitPromptOpen = true;
+        try
+        {
+            if (!IsVisible) ShowTrayPopup();
+            var confirm = new ExitConfirmationWindow { Owner = this };
+            if (confirm.ShowDialog() == true) ShutdownAfterAuthentication();
+        }
+        finally
+        {
+            _exitPromptOpen = false;
+        }
+    }
+
+    public void ShutdownAfterAuthentication()
+    {
+        _authorizedShutdown = true;
+        LockScreenService.CloseForShutdown();
+        Application.Current.Shutdown();
     }
 
     private void OnPropertyChanged(string propertyName) =>

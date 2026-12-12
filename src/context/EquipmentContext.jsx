@@ -113,6 +113,10 @@ export function EquipmentProvider({ children }) {
     socket.emit('admin:toggleMantenimiento', { id });
   };
 
+  const setMaintenanceLockState = (id, unlock) => {
+    socket.emit(unlock ? 'admin:maintenanceUnlock' : 'admin:maintenanceLock', { id });
+  };
+
   const saveTarifasConfig = (newConfig) => {
     socket.emit('admin:saveTarifasConfig', newConfig);
   };
@@ -127,6 +131,7 @@ export function EquipmentProvider({ children }) {
       reanudarSesion,
       terminarSesion,
       toggleMantenimiento,
+      setMaintenanceLockState,
       obtenerSegundosTranscurridos,
       tarifasConfig,
       saveTarifasConfig,

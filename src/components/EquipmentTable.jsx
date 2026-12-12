@@ -9,6 +9,7 @@ export default function EquipmentTable() {
     reanudarSesion,
     terminarSesion,
     toggleMantenimiento,
+    setMaintenanceLockState,
     calcularCosto,
   } = useEquipment();
 
@@ -126,6 +127,9 @@ export default function EquipmentTable() {
                           <div className={`w-2 h-2 rounded-full ${eq.conectado ? 'bg-emerald-500 animate-pulse' : 'bg-red-400'}`} title={eq.conectado ? "En línea" : "Desconectado"}></div>
                         </div>
                         <p className="font-label-sm text-label-sm text-on-surface-variant">{eq.tipo}</p>
+                        <p className="max-w-[220px] truncate text-[11px] text-on-surface-variant" title={eq.nombreWindows || ''}>
+                          {eq.nombreWindows || (eq.conectado ? 'Agente conectado, esperando inventario' : 'Sin inventario del agente')}{eq.usuarioWindows ? ` · ${eq.usuarioWindows}` : ''}
+                        </p>
                       </div>
                     </div>
                   </td>
@@ -154,7 +158,7 @@ export default function EquipmentTable() {
 
                   {/* Especificaciones */}
                   <td className="px-lg py-xl">
-                    <p className="font-body-md text-body-md text-on-surface-variant">{eq.specs}</p>
+                    <p className="font-body-md text-body-md text-on-surface-variant">{eq.specs || 'Esperando datos del agente'}</p>
                   </td>
 
                   {/* Sesión Actual / Última */}
@@ -188,6 +192,25 @@ export default function EquipmentTable() {
                           <div className="w-11 h-6 bg-surface-container-highest peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary peer-disabled:opacity-50"></div>
                         </label>
                       </div>
+
+                      <button
+                        onClick={() => setMaintenanceLockState(eq.id, false)}
+                        disabled={eq.estadoBloqueoMantenimiento === 'bloqueado'}
+                        className="rounded-lg border border-outline-variant p-sm text-primary hover:bg-surface-container-high disabled:opacity-40"
+                        title="Bloquear PC"
+                        aria-label="Bloquear PC"
+                      >
+                        <span className="material-symbols-outlined" data-icon="lock">lock</span>
+                      </button>
+                      <button
+                        onClick={() => setMaintenanceLockState(eq.id, true)}
+                        disabled={eq.estadoBloqueoMantenimiento === 'desbloqueado'}
+                        className="rounded-lg border border-outline-variant p-sm text-[#087f75] hover:bg-surface-container-high disabled:opacity-40"
+                        title="Desbloquear para mantenimiento"
+                        aria-label="Desbloquear para mantenimiento"
+                      >
+                        <span className="material-symbols-outlined" data-icon="lock_open">lock_open</span>
+                      </button>
 
                       {/* Botón de control de sesión */}
                       {eq.estado === 'Disponible' && (
